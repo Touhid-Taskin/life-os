@@ -331,3 +331,159 @@ export interface StreamChatCallbacks {
   onDone?: () => void;
   onError?: (detail: string) => void;
 }
+
+export type HabitType = "boolean" | "duration" | "workout" | "prayer" | "reading";
+export type FocusStatus = "active" | "completed" | "abandoned";
+export type MemoryCategory =
+  | "preference"
+  | "goal_context"
+  | "behavioral_observation";
+export type MemoryStatus = "proposed" | "confirmed" | "archived";
+
+export interface FocusSession {
+  id: string;
+  user_id: string;
+  task_id: string | null;
+  life_domain: LifeDomain;
+  subject: string;
+  status: FocusStatus;
+  planned_mins: number;
+  actual_mins: number | null;
+  started_at: string;
+  ended_at: string | null;
+  interruptions_count: number;
+  interruption_notes: string | null;
+  quality_rating: number | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface FocusSessionStart {
+  subject: string;
+  life_domain: LifeDomain;
+  planned_mins: number;
+  task_id?: string | null;
+}
+
+export interface FocusSessionEnd {
+  status: "completed" | "abandoned";
+  actual_mins?: number | null;
+  interruptions_count?: number;
+  interruption_notes?: string | null;
+  quality_rating?: number | null;
+}
+
+export interface FocusStats {
+  today_mins: number;
+  week_mins: number;
+  sessions_completed_7d: number;
+  sessions_abandoned_7d: number;
+  avg_session_mins_7d: number;
+  total_interruptions_7d: number;
+  active_session: FocusSession | null;
+}
+
+export interface HabitWithStats {
+  id: string;
+  user_id: string;
+  life_domain: LifeDomain;
+  name: string;
+  description: string | null;
+  habit_type: HabitType;
+  target_per_week: number;
+  preferred_time: string | null;
+  is_active: boolean;
+  metadata: Record<string, unknown>;
+  created_at: string;
+  updated_at: string;
+  completed_last_7d: number;
+  consistency_7d_pct: number;
+  current_streak_days: number;
+  logged_today: boolean;
+}
+
+export interface HabitCreate {
+  life_domain: LifeDomain;
+  name: string;
+  description?: string | null;
+  habit_type?: HabitType;
+  target_per_week?: number;
+  preferred_time?: string | null;
+}
+
+export interface HabitLog {
+  id: string;
+  user_id: string;
+  habit_id: string;
+  logged_date: string;
+  completed: boolean;
+  value_numeric: number | null;
+  notes: string | null;
+  metadata: Record<string, unknown>;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface HabitLogCreate {
+  habit_id: string;
+  logged_date?: string | null;
+  completed?: boolean;
+  value_numeric?: number | null;
+  notes?: string | null;
+  metadata?: Record<string, unknown>;
+}
+
+export interface Reflection {
+  id: string;
+  user_id: string;
+  reflection_date: string;
+  went_well: string | null;
+  went_wrong: string | null;
+  learned: string | null;
+  gratitude: string[];
+  prayer_reflection: string | null;
+  mood_score: number | null;
+  ai_summary: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ReflectionUpsert {
+  went_well?: string | null;
+  went_wrong?: string | null;
+  learned?: string | null;
+  gratitude?: string[];
+  prayer_reflection?: string | null;
+  mood_score?: number | null;
+  ai_summary?: string | null;
+}
+
+export interface AgentMemory {
+  id: string;
+  user_id: string;
+  category: MemoryCategory;
+  content: string;
+  provenance: string;
+  source_run_id: string | null;
+  confidence: number;
+  status: MemoryStatus;
+  last_validated_at: string | null;
+  metadata: Record<string, unknown>;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface MemoryCreate {
+  category: MemoryCategory;
+  content: string;
+  provenance?: string;
+  confidence?: number;
+  status?: MemoryStatus;
+}
+
+export interface MemoryUpdate {
+  category?: MemoryCategory;
+  content?: string;
+  confidence?: number;
+  status?: MemoryStatus;
+}

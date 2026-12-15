@@ -1,21 +1,36 @@
 import { getSupabaseBrowserClient } from "@/lib/supabase";
 import type {
   AgentChatResponse,
+  AgentMemory,
   ChatMessage,
   ChatThread,
   DailyPlan,
   DailyPlanUpsert,
   DashboardSummary,
+  FocusSession,
+  FocusSessionEnd,
+  FocusSessionStart,
+  FocusStats,
   Goal,
   GoalCreate,
   GoalUpdate,
+  HabitCreate,
+  HabitLog,
+  HabitLogCreate,
+  HabitWithStats,
   LifeDomain,
+  MemoryCategory,
+  MemoryCreate,
+  MemoryStatus,
+  MemoryUpdate,
   PendingAction,
   Profile,
   ProfileUpdate,
   Project,
   ProjectCreate,
   ProjectUpdate,
+  Reflection,
+  ReflectionUpsert,
   StreamChatCallbacks,
   Task,
   TaskCreate,
@@ -338,3 +353,109 @@ export const rejectPendingAction = (actionId: string): Promise<PendingAction> =>
   apiFetch<PendingAction>(`/api/v1/actions/${actionId}/reject`, {
     method: "POST",
   });
+
+// Focus Tracker
+export const listFocusSessions = (): Promise<FocusSession[]> =>
+  apiFetch<FocusSession[]>("/api/v1/focus/sessions");
+
+export const getFocusStats = (): Promise<FocusStats> =>
+  apiFetch<FocusStats>("/api/v1/focus/stats");
+
+export const startFocusSession = (
+  payload: FocusSessionStart
+): Promise<FocusSession> =>
+  apiFetch<FocusSession>("/api/v1/focus/sessions/start", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+
+export const endFocusSession = (
+  sessionId: string,
+  payload: FocusSessionEnd
+): Promise<FocusSession> =>
+  apiFetch<FocusSession>(`/api/v1/focus/sessions/${sessionId}/end`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+
+// Habits & Wellness
+export const listHabits = (domain?: LifeDomain): Promise<HabitWithStats[]> => {
+  const qs = domain ? `?life_domain=${encodeURIComponent(domain)}` : "";
+  return apiFetch<HabitWithStats[]>(`/api/v1/habits${qs}`);
+};
+
+export const createHabit = (payload: HabitCreate): Promise<HabitWithStats> =>
+  apiFetch<HabitWithStats>("/api/v1/habits", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+
+export const deleteHabit = (habitId: string): Promise<void> =>
+  apiFetch<void>(`/api/v1/habits/${habitId}`, { method: "DELETE" });
+
+export const listHabitLogs = (habitId?: string): Promise<HabitLog[]> => {
+  const qs = habitId ? `?habit_id=${encodeURIComponent(habitId)}` : "";
+  return apiFetch<HabitLog[]>(`/api/v1/habits/logs${qs}`);
+};
+
+export const logHabitEntry = (payload: HabitLogCreate): Promise<HabitLog> =>
+  apiFetch<HabitLog>("/api/v1/habits/logs", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+
+// Reflections
+export const listReflections = (): Promise<Reflection[]> =>
+  apiFetch<Reflection[]>("/api/v1/reflections");
+
+export const getReflectionByDate = async (
+  reflectionDate: string
+): Promise<Reflection | null> => {
+  try {
+    return await apiFetch<Reflection>(`/api/v1/reflections/${reflectionDate}`);
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 404) {
+      return null;
+    }
+    throw err;
+  }
+};
+
+export const upsertReflection = (
+  reflectionDate: string,
+  payload: ReflectionUpsert
+): Promise<Reflection> =>
+  apiFetch<Reflection>(`/api/v1/reflections/${reflectionDate}`, {
+    method: "PUT",
+    body: JSON.stringify(payload),
+  });
+
+// Persistent Memories
+export const listMemories = (params?: {
+  category?: MemoryCategory;
+  status?: MemoryStatus;
+}): Promise<AgentMemory[]> => {
+  const sp = new URLSearchParams();
+  if (params?.category) sp.set("category", params.category);
+  if (params?.status) sp.set("status", params.status);
+  const qs = sp.toString() ? `?${sp.toString()}` : "";
+  return apiFetch<AgentMemory[]>(`/api/v1/memories${qs}`);
+};
+
+export const createMemory = (payload: MemoryCreate): Promise<AgentMemory> =>
+  apiFetch<AgentMemory>("/api/v1/memories", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+
+export const updateMemory = (
+  memoryId: string,
+  payload: MemoryUpdate
+): Promise<AgentMemory> =>
+  apiFetch<AgentMemory>(`/api/v1/memories/${memoryId}`, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+
+export const deleteMemory = (memoryId: string): Promise<void> =>
+  apiFetch<void>(`/api/v1/memories/${memoryId}`, { method: "DELETE" });

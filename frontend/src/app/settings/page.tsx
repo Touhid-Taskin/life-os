@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { ShieldCheck } from "lucide-react";
 
 import { AppShell } from "@/components/AppShell";
 import { useAuth } from "@/components/AuthProvider";
+import { MemoryInspector } from "@/components/MemoryInspector";
 import { getProfile, updateProfile } from "@/lib/api";
 
 const DAYS_OF_WEEK = [
@@ -232,24 +232,7 @@ export default function SettingsPage() {
           </div>
         </form>
 
-        <section className="rounded-2xl border border-[#1C1917]/8 bg-white p-6 shadow-[0_1px_2px_rgba(28,25,23,0.04)]">
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="h-4 w-4 text-[#78716C]" />
-            <h3 className="text-sm font-semibold text-[#1C1917]">
-              Long-Term Memory Inspector
-            </h3>
-          </div>
-          <p className="mt-2 text-xs leading-relaxed text-[#78716C]">
-            In Phase 3, structured memories stored in{" "}
-            <code className="rounded bg-[#FAF9F6] px-1 py-0.5 text-[#1C1917]">
-              agent_memories
-            </code>{" "}
-            will appear here grouped by <strong>preferences</strong>,{" "}
-            <strong>goal context</strong>, and{" "}
-            <strong>behavioral observations</strong>, complete with provenance,
-            confidence scores, and confirm/edit/delete controls.
-          </p>
-        </section>
+        <MemoryInspector />
       </div>
     </AppShell>
   );
