@@ -46,6 +46,12 @@ life-os/
 
 ## Setup (Local Development)
 
+### 1-Click Launch (Windows)
+
+Double-click [`start-life-os.bat`](start-life-os.bat) in the project root — it starts both FastAPI (`:8000`) and Next.js (`:3000`) and opens `http://localhost:3000` automatically.
+
+### Manual Setup
+
 1. Apply `supabase/migrations/0001_initial_schema.sql` and `0002_supabase_grants.sql` to your Supabase project.
 2. Copy `backend/.env.example` to `backend/.env` and fill in your Supabase and Gemini keys.
 3. Copy `frontend/.env.local.example` to `frontend/.env.local` and fill in your public Supabase URL, anon key, and backend API URL.
