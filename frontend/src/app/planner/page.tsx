@@ -83,9 +83,12 @@ function minutesToTime(totalMins: number): string {
 }
 
 const STATUS_BADGE: Record<PlanStatus, string> = {
-  draft: "bg-amber-500/15 text-amber-300 border-amber-400/25",
-  approved: "bg-emerald-500/15 text-emerald-300 border-emerald-400/25",
-  revised: "bg-sky-500/15 text-sky-300 border-sky-400/25",
+  draft:
+    "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-400/25",
+  approved:
+    "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-400/25",
+  revised:
+    "bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-400/25",
 };
 
 export default function PlannerPage() {
@@ -315,7 +318,7 @@ export default function PlannerPage() {
               <ChevronLeft className="h-4 w-4" />
             </button>
             <div className="flex items-center gap-2">
-              <CalendarDays className="h-4 w-4 text-zinc-400" />
+              <CalendarDays className="h-4 w-4 text-slate-500 dark:text-slate-400" />
               <input
                 type="date"
                 value={selectedDate}
@@ -341,7 +344,7 @@ export default function PlannerPage() {
                 {plan.status}
               </span>
             ) : (
-              <span className="rounded-full border border-white/[0.1] bg-white/[0.04] px-3 py-1 text-xs font-medium text-zinc-400">
+              <span className="rounded-full border border-slate-900/10 bg-white/60 px-3 py-1 text-xs font-medium text-slate-600 dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-slate-400">
                 Not Planned
               </span>
             )}
@@ -357,16 +360,20 @@ export default function PlannerPage() {
 
         <MotionCard index={1} hover={false} className="p-4">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-semibold text-white">Daily Capacity</span>
+            <span className="font-semibold text-slate-900 dark:text-white">
+              Daily Capacity
+            </span>
             <div className="flex items-center gap-1.5">
               <span
                 className={`font-semibold ${
-                  overloaded ? "text-amber-300" : "text-sky-300"
+                  overloaded
+                    ? "text-amber-600 dark:text-amber-300"
+                    : "text-sky-600 dark:text-sky-300"
                 }`}
               >
                 {totalPlannedMins}m
               </span>
-              <span className="text-zinc-500">/</span>
+              <span className="text-slate-400">/</span>
               <input
                 type="number"
                 min={15}
@@ -375,22 +382,22 @@ export default function PlannerPage() {
                 onChange={(e) => setCapacityMins(Number(e.target.value) || 180)}
                 className="life-input w-16 rounded-lg px-2 py-0.5 text-right text-xs font-medium"
               />
-              <span className="text-zinc-400">m</span>
+              <span className="text-slate-500 dark:text-slate-400">m</span>
             </div>
           </div>
-          <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-white/[0.08]">
+          <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-slate-200/80 dark:bg-white/[0.08]">
             <motion.div
               animate={{ width: `${capacityPct}%` }}
               transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
               className={`h-full rounded-full ${
                 overloaded
-                  ? "bg-amber-400 shadow-[0_0_12px_rgba(251,191,36,0.5)]"
-                  : "bg-sky-400 shadow-[0_0_12px_rgba(56,189,248,0.5)]"
+                  ? "bg-amber-500 shadow-[0_0_10px_rgba(245,158,11,0.45)] dark:bg-amber-400"
+                  : "bg-sky-500 shadow-[0_0_10px_rgba(14,165,233,0.45)] dark:bg-sky-400"
               }`}
             />
           </div>
           {overloaded && (
-            <p className="mt-2 flex items-center gap-1 text-[11px] font-medium text-amber-300">
+            <p className="mt-2 flex items-center gap-1 text-[11px] font-medium text-amber-700 dark:text-amber-300">
               <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
               Exceeds target capacity by {totalPlannedMins - capacityMins}m.
             </p>
@@ -418,12 +425,12 @@ export default function PlannerPage() {
       )}
 
       {error && (
-        <div className="mb-5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-300">
+        <div className="mb-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300">
           {error}
         </div>
       )}
       {notice && (
-        <div className="mb-5 rounded-xl border border-emerald-400/30 bg-emerald-500/10 px-4 py-2.5 text-xs text-emerald-300">
+        <div className="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs text-emerald-700 dark:border-emerald-400/30 dark:bg-emerald-500/10 dark:text-emerald-300">
           {notice}
         </div>
       )}
@@ -455,7 +462,7 @@ export default function PlannerPage() {
         {activeTab === "schedule" && (
           <MotionCard index={0} className="p-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-sm font-semibold text-white">
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
                 Time-Blocked Schedule
               </h3>
               <button
@@ -468,11 +475,11 @@ export default function PlannerPage() {
             </div>
 
             {aiRationale && (
-              <div className="mt-4 rounded-xl border border-indigo-400/20 bg-indigo-500/10 p-3.5">
+              <div className="mt-4 rounded-xl border border-indigo-200 bg-indigo-50/75 p-3.5 dark:border-indigo-400/20 dark:bg-indigo-500/10">
                 <button
                   type="button"
                   onClick={() => setRationaleOpen((o) => !o)}
-                  className="flex w-full items-center justify-between text-xs font-semibold text-indigo-200"
+                  className="flex w-full items-center justify-between text-xs font-semibold text-indigo-800 dark:text-indigo-200"
                 >
                   <span>AI Rationale</span>
                   <ChevronDown
@@ -482,7 +489,7 @@ export default function PlannerPage() {
                   />
                 </button>
                 <ExpandableLayer open={rationaleOpen}>
-                  <p className="mt-2 text-xs leading-relaxed text-zinc-200">
+                  <p className="mt-2 text-xs leading-relaxed text-slate-700 dark:text-slate-200">
                     {aiRationale}
                   </p>
                 </ExpandableLayer>
@@ -490,16 +497,23 @@ export default function PlannerPage() {
             )}
 
             {loading ? (
-              <p className="mt-6 text-xs text-zinc-400">Loading schedule...</p>
+              <p className="mt-6 text-xs text-slate-500 dark:text-slate-400">
+                Loading schedule...
+              </p>
             ) : blocks.length === 0 ? (
-              <div className="mt-5 rounded-xl border border-white/[0.06] bg-white/[0.02] p-8 text-center text-xs text-zinc-400">
+              <div className="life-subcard mt-5 rounded-xl p-8 text-center text-xs text-slate-500 dark:text-slate-400">
                 No blocks scheduled for {selectedDate}. Click{" "}
-                <strong className="text-zinc-200">+ Add Block</strong>, pick a
-                task from <strong className="text-zinc-200">Task Queue</strong>,
-                or ask{" "}
+                <strong className="text-slate-800 dark:text-slate-200">
+                  + Add Block
+                </strong>
+                , pick a task from{" "}
+                <strong className="text-slate-800 dark:text-slate-200">
+                  Task Queue
+                </strong>
+                , or ask{" "}
                 <Link
                   href="/chat"
-                  className="font-medium text-indigo-300 underline"
+                  className="font-medium text-indigo-600 underline dark:text-indigo-300"
                 >
                   AI Chat
                 </Link>{" "}
@@ -516,24 +530,24 @@ export default function PlannerPage() {
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, x: -14 }}
                       transition={{ duration: 0.2 }}
-                      className="flex items-start justify-between gap-3 rounded-xl border border-white/[0.07] bg-white/[0.03] p-4 transition hover:border-white/[0.14]"
+                      className="life-subcard flex items-start justify-between gap-3 rounded-xl p-4 transition hover:border-slate-900/15 dark:hover:border-white/[0.14]"
                     >
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-sky-300">
+                          <span className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-sky-600 dark:text-sky-300">
                             <Clock className="h-3 w-3" />
                             {block.start_time} – {block.end_time}
                           </span>
-                          <span className="text-[11px] text-zinc-400">
+                          <span className="text-[11px] text-slate-500 dark:text-slate-400">
                             ({block.duration_mins}m)
                           </span>
                           <DomainBadge domain={block.life_domain} />
                         </div>
-                        <p className="mt-1.5 text-sm font-medium text-white">
+                        <p className="mt-1.5 text-sm font-medium text-slate-900 dark:text-white">
                           {block.title}
                         </p>
                         {block.notes && (
-                          <p className="mt-0.5 text-xs text-zinc-400">
+                          <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
                             {block.notes}
                           </p>
                         )}
@@ -542,7 +556,7 @@ export default function PlannerPage() {
                       <button
                         type="button"
                         onClick={() => handleRemoveBlock(idx)}
-                        className="rounded-lg p-1 text-zinc-500 transition hover:text-rose-400"
+                        className="rounded-lg p-1 text-slate-400 transition hover:text-rose-600 dark:text-slate-500 dark:hover:text-rose-400"
                         aria-label="Remove block"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
@@ -557,19 +571,19 @@ export default function PlannerPage() {
 
         {activeTab === "queue" && (
           <MotionCard index={0} className="p-6">
-            <h3 className="text-sm font-semibold text-white">
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
               Pending Tasks Queue
             </h3>
-            <p className="mt-1 text-xs text-zinc-400">
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
               Click + Schedule to place a task into your next open time slot.
             </p>
 
             {pendingTasks.length === 0 ? (
-              <p className="mt-5 rounded-xl border border-white/[0.06] bg-white/[0.02] p-4 text-xs text-zinc-400">
+              <p className="life-subcard mt-5 rounded-xl p-4 text-xs text-slate-500 dark:text-slate-400">
                 All tasks are complete. Add new tasks in{" "}
                 <Link
                   href="/goals"
-                  className="font-medium text-indigo-300 underline"
+                  className="font-medium text-indigo-600 underline dark:text-indigo-300"
                 >
                   Goals &amp; Projects
                 </Link>
@@ -580,18 +594,15 @@ export default function PlannerPage() {
                 {pendingTasks.map((task) => {
                   const alreadyScheduled = scheduledTaskIds.has(task.id);
                   return (
-                    <li
-                      key={task.id}
-                      className="rounded-xl border border-white/[0.07] bg-white/[0.03] p-3.5"
-                    >
+                    <li key={task.id} className="life-subcard rounded-xl p-3.5">
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <p className="truncate text-xs font-semibold text-zinc-100">
+                          <p className="truncate text-xs font-semibold text-slate-900 dark:text-slate-100">
                             {task.title}
                           </p>
                           <div className="mt-1.5 flex items-center gap-2">
                             <DomainBadge domain={task.life_domain} />
-                            <span className="text-[11px] text-zinc-400">
+                            <span className="text-[11px] text-slate-500 dark:text-slate-400">
                               P{task.priority} · {task.estimated_mins ?? 45}m
                             </span>
                           </div>
@@ -624,7 +635,7 @@ export default function PlannerPage() {
         <form onSubmit={handleAddBlock} className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-zinc-300">
+              <label className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
                 Start Time
               </label>
               <input
@@ -635,7 +646,7 @@ export default function PlannerPage() {
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-zinc-300">
+              <label className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
                 End Time
               </label>
               <input
@@ -648,7 +659,7 @@ export default function PlannerPage() {
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-zinc-300">
+            <label className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
               Block Title
             </label>
             <input
@@ -663,7 +674,7 @@ export default function PlannerPage() {
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-zinc-300">
+            <label className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
               Life Domain
             </label>
             <select
@@ -680,7 +691,7 @@ export default function PlannerPage() {
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-zinc-300">
+            <label className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
               Optional Notes
             </label>
             <input

@@ -116,7 +116,7 @@ export function LayerTabs<T extends string>({
   return (
     <div
       role="tablist"
-      className={`inline-flex max-w-full flex-wrap items-center gap-1 rounded-2xl border border-white/[0.08] bg-white/[0.03] p-1 backdrop-blur-xl ${className}`}
+      className={`inline-flex max-w-full flex-wrap items-center gap-1 rounded-2xl border border-slate-900/[0.08] bg-white/60 p-1 backdrop-blur-xl dark:border-white/[0.08] dark:bg-white/[0.04] ${className}`}
     >
       {tabs.map((tab) => {
         const active = tab.id === activeTab;
@@ -129,21 +129,25 @@ export function LayerTabs<T extends string>({
             aria-selected={active}
             onClick={() => onChange(tab.id)}
             className={`relative inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-medium transition-colors ${
-              active ? "text-white" : "text-zinc-400 hover:text-zinc-200"
+              active
+                ? "text-slate-900 dark:text-white"
+                : "text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100"
             }`}
           >
             {active && (
               <motion.span
                 layoutId={layoutId}
                 transition={SPRING_SNAPPY}
-                className="absolute inset-0 rounded-xl border border-white/[0.14] bg-white/[0.12] shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]"
+                className="absolute inset-0 rounded-xl border border-slate-900/[0.08] bg-white shadow-sm dark:border-white/[0.14] dark:bg-white/[0.12] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]"
               />
             )}
             <span className="relative z-10 inline-flex items-center gap-2">
               {Icon && (
                 <Icon
                   className={`h-3.5 w-3.5 ${
-                    active ? "text-indigo-300" : "text-zinc-500"
+                    active
+                      ? "text-indigo-600 dark:text-indigo-300"
+                      : "text-slate-400 dark:text-slate-500"
                   }`}
                 />
               )}
@@ -152,8 +156,8 @@ export function LayerTabs<T extends string>({
                 <span
                   className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${
                     active
-                      ? "bg-indigo-500/25 text-indigo-200"
-                      : "bg-white/[0.06] text-zinc-400"
+                      ? "bg-indigo-50 text-indigo-700 dark:bg-indigo-500/25 dark:text-indigo-200"
+                      : "bg-slate-900/[0.06] text-slate-600 dark:bg-white/[0.06] dark:text-slate-400"
                   }`}
                 >
                   {tab.count}
@@ -239,26 +243,30 @@ export function SlideOverDrawer({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
             onClick={onClose}
-            className="fixed inset-0 bg-black/65 backdrop-blur-sm"
+            className="fixed inset-0 bg-slate-950/35 backdrop-blur-sm dark:bg-black/65"
           />
           <motion.aside
             initial={{ x: "100%" }}
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={SPRING_SMOOTH}
-            className="relative z-10 flex h-full w-full max-w-md flex-col border-l border-white/[0.1] bg-[#0B0E17]/95 shadow-2xl backdrop-blur-2xl"
+            className="relative z-10 flex h-full w-full max-w-md flex-col border-l border-slate-900/[0.08] bg-white/95 shadow-2xl backdrop-blur-2xl dark:border-white/[0.1] dark:bg-[#141C2E]/95"
           >
-            <div className="flex items-start justify-between gap-4 border-b border-white/[0.08] px-6 py-5">
+            <div className="flex items-start justify-between gap-4 border-b border-slate-900/[0.08] px-6 py-5 dark:border-white/[0.08]">
               <div className="min-w-0">
-                <h3 className="text-base font-semibold text-white">{title}</h3>
+                <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+                  {title}
+                </h3>
                 {subtitle && (
-                  <p className="mt-1 text-xs text-zinc-400">{subtitle}</p>
+                  <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
+                    {subtitle}
+                  </p>
                 )}
               </div>
               <button
                 type="button"
                 onClick={onClose}
-                className="life-btn-ghost shrink-0 rounded-xl p-2 text-zinc-400 hover:text-white"
+                className="life-btn-ghost shrink-0 rounded-xl p-2"
                 aria-label="Close drawer"
               >
                 <X className="h-4 w-4" />
@@ -493,7 +501,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.16 }}
             onClick={onClose}
-            className="fixed inset-0 bg-black/70 backdrop-blur-sm"
+            className="fixed inset-0 bg-slate-950/35 backdrop-blur-sm dark:bg-black/65"
           />
 
           <motion.div
@@ -501,10 +509,10 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: -8 }}
             transition={SPRING_SNAPPY}
-            className="life-card relative z-10 w-full max-w-lg overflow-hidden border-white/[0.14] bg-[#0B0E17]/95 shadow-2xl"
+            className="life-card relative z-10 w-full max-w-lg overflow-hidden border-slate-900/10 bg-white/95 shadow-2xl dark:border-white/[0.14] dark:bg-[#141C2E]/95"
           >
-            <div className="flex items-center gap-3 border-b border-white/[0.08] px-4 py-3.5">
-              <Search className="h-4 w-4 shrink-0 text-indigo-300" />
+            <div className="flex items-center gap-3 border-b border-slate-900/[0.08] px-4 py-3.5 dark:border-white/[0.08]">
+              <Search className="h-4 w-4 shrink-0 text-indigo-600 dark:text-indigo-300" />
               <input
                 ref={inputRef}
                 type="text"
@@ -532,16 +540,16 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
                   }
                 }}
                 placeholder="Jump to a page or quick action..."
-                className="w-full bg-transparent text-sm text-white placeholder:text-zinc-500 focus:outline-none"
+                className="w-full bg-transparent text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none dark:text-white dark:placeholder:text-slate-500"
               />
-              <kbd className="rounded-md border border-white/[0.1] bg-white/[0.05] px-1.5 py-0.5 text-[10px] font-medium text-zinc-400">
+              <kbd className="rounded-md border border-slate-900/10 bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500 dark:border-white/[0.1] dark:bg-white/[0.05] dark:text-slate-400">
                 ESC
               </kbd>
             </div>
 
             <div className="max-h-80 overflow-y-auto p-2">
               {filtered.length === 0 ? (
-                <p className="px-4 py-6 text-center text-xs text-zinc-400">
+                <p className="px-4 py-6 text-center text-xs text-slate-500 dark:text-slate-400">
                   No matching commands.
                 </p>
               ) : (
@@ -556,19 +564,21 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
                       onClick={() => runCommand(cmd)}
                       className={`flex w-full items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-left text-xs transition ${
                         active
-                          ? "bg-indigo-500/20 text-white ring-1 ring-indigo-400/35"
-                          : "text-zinc-300 hover:bg-white/[0.05]"
+                          ? "bg-indigo-50 text-indigo-950 ring-1 ring-indigo-200 dark:bg-indigo-500/20 dark:text-white dark:ring-indigo-400/35"
+                          : "text-slate-700 hover:bg-slate-100/80 dark:text-slate-300 dark:hover:bg-white/[0.05]"
                       }`}
                     >
                       <div className="flex items-center gap-3">
                         <Icon
                           className={`h-4 w-4 ${
-                            active ? "text-indigo-300" : "text-zinc-400"
+                            active
+                              ? "text-indigo-600 dark:text-indigo-300"
+                              : "text-slate-400 dark:text-slate-400"
                           }`}
                         />
                         <span className="font-medium">{cmd.label}</span>
                       </div>
-                      <span className="text-[10.5px] text-zinc-500">
+                      <span className="text-[10.5px] text-slate-500 dark:text-slate-400">
                         {cmd.category}
                       </span>
                     </button>

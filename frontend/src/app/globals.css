@@ -1,7 +1,104 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
+  color-scheme: light;
+  --canvas-bg: #f3f6fc;
+  --canvas-glow-1: rgba(99, 102, 241, 0.12);
+  --canvas-glow-2: rgba(56, 189, 248, 0.10);
+  --canvas-glow-3: rgba(16, 185, 129, 0.09);
+  --text-primary: #0f172a;
+  --card-bg:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.90) 0%,
+      rgba(255, 255, 255, 0.72) 100%
+    ),
+    rgba(255, 255, 255, 0.78);
+  --card-border: rgba(15, 23, 42, 0.08);
+  --card-border-hover: rgba(15, 23, 42, 0.15);
+  --card-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.90),
+    0 14px 36px -22px rgba(15, 23, 42, 0.18);
+  --card-shadow-hover:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    0 22px 44px -22px rgba(15, 23, 42, 0.24);
+  --subcard-bg: rgba(15, 23, 42, 0.028);
+  --subcard-border: rgba(15, 23, 42, 0.075);
+  --spotlight-inner: rgba(99, 102, 241, 0.09);
+  --spotlight-mid: rgba(255, 255, 255, 0.35);
+  --input-bg: rgba(255, 255, 255, 0.78);
+  --input-bg-focus: #ffffff;
+  --input-border: rgba(15, 23, 42, 0.12);
+  --input-text: #0f172a;
+  --input-placeholder: #64748b;
+  --input-option-bg: #ffffff;
+  --btn-primary-bg: #0f172a;
+  --btn-primary-hover: #1e293b;
+  --btn-primary-text: #ffffff;
+  --btn-primary-shadow: 0 8px 20px -10px rgba(15, 23, 42, 0.45);
+  --btn-ghost-bg: rgba(255, 255, 255, 0.70);
+  --btn-ghost-hover: rgba(255, 255, 255, 0.96);
+  --btn-ghost-border: rgba(15, 23, 42, 0.10);
+  --btn-ghost-border-hover: rgba(15, 23, 42, 0.18);
+  --btn-ghost-text: #334155;
+  --scroll-thumb: rgba(15, 23, 42, 0.16);
+  --scroll-thumb-hover: rgba(15, 23, 42, 0.28);
+  --chart-grid: rgba(15, 23, 42, 0.09);
+  --chart-label: #64748b;
+  --chart-label-strong: #0f172a;
+  --chart-bar-empty: rgba(15, 23, 42, 0.08);
+  --chart-vertex-stroke: #ffffff;
+}
+
+.dark {
   color-scheme: dark;
+  --canvas-bg: #111827;
+  --canvas-glow-1: rgba(99, 102, 241, 0.14);
+  --canvas-glow-2: rgba(56, 189, 248, 0.09);
+  --canvas-glow-3: rgba(16, 185, 129, 0.10);
+  --text-primary: #f8fafc;
+  --card-bg:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.065) 0%,
+      rgba(255, 255, 255, 0.02) 100%
+    ),
+    rgba(26, 36, 56, 0.80);
+  --card-border: rgba(255, 255, 255, 0.10);
+  --card-border-hover: rgba(255, 255, 255, 0.18);
+  --card-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 18px 40px -24px rgba(0, 0, 0, 0.65);
+  --card-shadow-hover:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 22px 46px -22px rgba(0, 0, 0, 0.75);
+  --subcard-bg: rgba(255, 255, 255, 0.04);
+  --subcard-border: rgba(255, 255, 255, 0.09);
+  --spotlight-inner: rgba(129, 140, 248, 0.15);
+  --spotlight-mid: rgba(255, 255, 255, 0.04);
+  --input-bg: rgba(255, 255, 255, 0.06);
+  --input-bg-focus: rgba(255, 255, 255, 0.095);
+  --input-border: rgba(255, 255, 255, 0.12);
+  --input-text: #f8fafc;
+  --input-placeholder: #94a3b8;
+  --input-option-bg: #161f32;
+  --btn-primary-bg: #ffffff;
+  --btn-primary-hover: #e2e8f0;
+  --btn-primary-text: #0f172a;
+  --btn-primary-shadow: 0 0 20px rgba(255, 255, 255, 0.12);
+  --btn-ghost-bg: rgba(255, 255, 255, 0.055);
+  --btn-ghost-hover: rgba(255, 255, 255, 0.11);
+  --btn-ghost-border: rgba(255, 255, 255, 0.12);
+  --btn-ghost-border-hover: rgba(255, 255, 255, 0.22);
+  --btn-ghost-text: #e2e8f0;
+  --scroll-thumb: rgba(255, 255, 255, 0.16);
+  --scroll-thumb-hover: rgba(255, 255, 255, 0.28);
+  --chart-grid: rgba(255, 255, 255, 0.10);
+  --chart-label: #94a3b8;
+  --chart-label-strong: #f8fafc;
+  --chart-bar-empty: rgba(255, 255, 255, 0.09);
+  --chart-vertex-stroke: #111827;
 }
 
 html,
@@ -10,36 +107,30 @@ body {
 }
 
 body {
-  background-color: #07090e;
+  background-color: var(--canvas-bg);
   background-image:
-    radial-gradient(
-      900px 520px at 8% -5%,
-      rgba(99, 102, 241, 0.12),
-      transparent 60%
-    ),
-    radial-gradient(
-      760px 480px at 95% 100%,
-      rgba(16, 185, 129, 0.09),
-      transparent 60%
-    );
+    radial-gradient(920px 540px at 8% -5%, var(--canvas-glow-1), transparent 60%),
+    radial-gradient(720px 460px at 85% 5%, var(--canvas-glow-2), transparent 58%),
+    radial-gradient(760px 480px at 95% 100%, var(--canvas-glow-3), transparent 60%);
   background-attachment: fixed;
-  color: #f5f7fa;
+  color: var(--text-primary);
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
     "Segoe UI", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  transition: background-color 220ms ease, color 220ms ease;
 }
 
 ::selection {
-  background-color: rgba(99, 102, 241, 0.35);
-  color: #ffffff;
+  background-color: rgba(99, 102, 241, 0.28);
+  color: var(--text-primary);
 }
 
 @keyframes aurora-drift {
   0%,
   100% {
     transform: translate3d(0, 0, 0) scale(1);
-    opacity: 0.75;
+    opacity: 0.78;
   }
   50% {
     transform: translate3d(24px, -16px, 0) scale(1.06);
@@ -50,10 +141,10 @@ body {
 @keyframes pulse-glow {
   0%,
   100% {
-    box-shadow: 0 0 18px rgba(99, 102, 241, 0.38);
+    box-shadow: 0 0 18px rgba(99, 102, 241, 0.35);
   }
   50% {
-    box-shadow: 0 0 30px rgba(129, 140, 248, 0.65);
+    box-shadow: 0 0 28px rgba(129, 140, 248, 0.58);
   }
 }
 
@@ -68,19 +159,16 @@ body {
 .life-card {
   position: relative;
   border-radius: 1.25rem;
-  background:
-    linear-gradient(
-      180deg,
-      rgba(255, 255, 255, 0.055) 0%,
-      rgba(255, 255, 255, 0.02) 100%
-    ),
-    rgba(13, 17, 26, 0.78);
+  background: var(--card-bg);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.07),
-    0 18px 40px -24px rgba(0, 0, 0, 0.85);
+  border: 1px solid var(--card-border);
+  box-shadow: var(--card-shadow);
+}
+
+.life-subcard {
+  background-color: var(--subcard-bg);
+  border: 1px solid var(--subcard-border);
 }
 
 .life-spotlight::before {
@@ -93,8 +181,8 @@ body {
   transition: opacity 250ms ease;
   background: radial-gradient(
     420px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(129, 140, 248, 0.13),
-    rgba(255, 255, 255, 0.04) 35%,
+    var(--spotlight-inner),
+    var(--spotlight-mid) 35%,
     transparent 65%
   );
 }
@@ -112,49 +200,47 @@ body {
 
 .life-card-hover:hover {
   transform: translateY(-1px);
-  border-color: rgba(255, 255, 255, 0.16);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.11),
-    0 22px 46px -22px rgba(0, 0, 0, 0.95);
+  border-color: var(--card-border-hover);
+  box-shadow: var(--card-shadow-hover);
 }
 
 .life-input {
   border-radius: 0.75rem;
-  background-color: rgba(255, 255, 255, 0.045);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #f5f7fa;
+  background-color: var(--input-bg);
+  border: 1px solid var(--input-border);
+  color: var(--input-text);
   transition:
     border-color 150ms ease,
     background-color 150ms ease;
 }
 
 .life-input::placeholder {
-  color: #71717a;
+  color: var(--input-placeholder);
 }
 
 .life-input:focus {
   outline: none;
-  border-color: rgba(129, 140, 248, 0.65);
-  background-color: rgba(255, 255, 255, 0.07);
+  border-color: rgba(99, 102, 241, 0.65);
+  background-color: var(--input-bg-focus);
 }
 
 .life-input option {
-  background-color: #0d111a;
-  color: #f5f7fa;
+  background-color: var(--input-option-bg);
+  color: var(--input-text);
 }
 
 .life-btn-primary {
   border-radius: 0.75rem;
-  background-color: #ffffff;
-  color: #07090e;
-  box-shadow: 0 0 20px rgba(255, 255, 255, 0.12);
+  background-color: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
+  box-shadow: var(--btn-primary-shadow);
   transition:
     background-color 150ms ease,
     transform 150ms ease;
 }
 
 .life-btn-primary:hover {
-  background-color: #e4e4e7;
+  background-color: var(--btn-primary-hover);
 }
 
 .life-btn-primary:active {
@@ -165,7 +251,7 @@ body {
   border-radius: 0.75rem;
   background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
   color: #ffffff;
-  box-shadow: 0 0 24px rgba(99, 102, 241, 0.35);
+  box-shadow: 0 8px 24px -8px rgba(99, 102, 241, 0.45);
   transition:
     filter 150ms ease,
     transform 150ms ease;
@@ -181,9 +267,9 @@ body {
 
 .life-btn-ghost {
   border-radius: 0.75rem;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background-color: rgba(255, 255, 255, 0.04);
-  color: #e4e4e7;
+  border: 1px solid var(--btn-ghost-border);
+  background-color: var(--btn-ghost-bg);
+  color: var(--btn-ghost-text);
   transition:
     background-color 150ms ease,
     border-color 150ms ease,
@@ -191,8 +277,8 @@ body {
 }
 
 .life-btn-ghost:hover {
-  background-color: rgba(255, 255, 255, 0.09);
-  border-color: rgba(255, 255, 255, 0.18);
+  background-color: var(--btn-ghost-hover);
+  border-color: var(--btn-ghost-border-hover);
 }
 
 .life-btn-ghost:active {
@@ -209,12 +295,12 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.14);
+  background: var(--scroll-thumb);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.25);
+  background: var(--scroll-thumb-hover);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -29,39 +29,45 @@ export const LIFE_DOMAIN_META: Record<
 > = {
   academics: {
     label: "Academics",
-    badgeClass: "bg-indigo-500/15 text-indigo-300 border-indigo-400/25",
-    dotClass: "bg-indigo-400",
-    color: "#818CF8",
+    badgeClass:
+      "bg-indigo-50 text-indigo-700 border-indigo-200/80 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-400/25",
+    dotClass: "bg-indigo-500 dark:bg-indigo-400",
+    color: "#6366F1",
   },
   learning_career: {
     label: "Learning & Career",
-    badgeClass: "bg-sky-500/15 text-sky-300 border-sky-400/25",
-    dotClass: "bg-sky-400",
-    color: "#38BDF8",
+    badgeClass:
+      "bg-sky-50 text-sky-700 border-sky-200/80 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-400/25",
+    dotClass: "bg-sky-500 dark:bg-sky-400",
+    color: "#0EA5E9",
   },
   physical_health: {
     label: "Physical Health",
-    badgeClass: "bg-emerald-500/15 text-emerald-300 border-emerald-400/25",
-    dotClass: "bg-emerald-400",
-    color: "#34D399",
+    badgeClass:
+      "bg-emerald-50 text-emerald-700 border-emerald-200/80 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-400/25",
+    dotClass: "bg-emerald-500 dark:bg-emerald-400",
+    color: "#10B981",
   },
   personal_dev: {
     label: "Personal Dev",
-    badgeClass: "bg-amber-500/15 text-amber-300 border-amber-400/25",
-    dotClass: "bg-amber-400",
-    color: "#FBBF24",
+    badgeClass:
+      "bg-amber-50 text-amber-800 border-amber-200/80 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-400/25",
+    dotClass: "bg-amber-500 dark:bg-amber-400",
+    color: "#F59E0B",
   },
   spiritual: {
     label: "Spiritual",
-    badgeClass: "bg-violet-500/15 text-violet-300 border-violet-400/25",
-    dotClass: "bg-violet-400",
-    color: "#A78BFA",
+    badgeClass:
+      "bg-violet-50 text-violet-700 border-violet-200/80 dark:bg-violet-500/15 dark:text-violet-300 dark:border-violet-400/25",
+    dotClass: "bg-violet-500 dark:bg-violet-400",
+    color: "#8B5CF6",
   },
   productivity: {
     label: "Productivity",
-    badgeClass: "bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-400/25",
-    dotClass: "bg-fuchsia-400",
-    color: "#E879F9",
+    badgeClass:
+      "bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200/80 dark:bg-fuchsia-500/15 dark:text-fuchsia-300 dark:border-fuchsia-400/25",
+    dotClass: "bg-fuchsia-500 dark:bg-fuchsia-400",
+    color: "#D946EF",
   },
 };
 

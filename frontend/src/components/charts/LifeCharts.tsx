@@ -50,24 +50,24 @@ export function ActivityRings({
       detail: tasksLabel,
       pct: Math.max(0, Math.min(100, tasksPct)),
       r: 50,
-      color: "#34D399",
-      track: "rgba(52, 211, 153, 0.14)",
+      color: "#10B981",
+      track: "rgba(16, 185, 129, 0.16)",
     },
     {
       label: "Focus",
       detail: focusLabel,
       pct: Math.max(0, Math.min(100, focusPct)),
       r: 37,
-      color: "#38BDF8",
-      track: "rgba(56, 189, 248, 0.14)",
+      color: "#0EA5E9",
+      track: "rgba(14, 165, 233, 0.16)",
     },
     {
       label: "Habits",
       detail: habitsLabel,
       pct: Math.max(0, Math.min(100, habitsPct)),
       r: 24,
-      color: "#A78BFA",
-      track: "rgba(167, 139, 250, 0.14)",
+      color: "#8B5CF6",
+      track: "rgba(139, 92, 246, 0.16)",
     },
   ];
 
@@ -121,7 +121,7 @@ export function ActivityRings({
                     ease: [0.22, 1, 0.36, 1],
                   }}
                   style={{
-                    filter: `drop-shadow(0 0 7px ${ring.color}66)`,
+                    filter: `drop-shadow(0 0 5px ${ring.color}44)`,
                   }}
                 />
               </g>
@@ -129,13 +129,13 @@ export function ActivityRings({
           })}
         </svg>
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-base font-semibold tracking-tight text-white">
+          <span className="text-base font-semibold tracking-tight text-slate-900 dark:text-white">
             <AnimatedNumber
               value={activeRing ? activeRing.pct : overall}
               suffix="%"
             />
           </span>
-          <span className="text-[9.5px] uppercase tracking-wider text-zinc-400">
+          <span className="text-[9.5px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
             {activeRing ? activeRing.label : "Pulse"}
           </span>
         </div>
@@ -151,7 +151,7 @@ export function ActivityRings({
               onMouseEnter={() => setHoveredIdx(idx)}
               onMouseLeave={() => setHoveredIdx(null)}
               className={`flex cursor-pointer items-center justify-between gap-2 rounded-lg px-2 py-1 transition ${
-                active ? "bg-white/[0.06]" : ""
+                active ? "bg-slate-900/[0.05] dark:bg-white/[0.08]" : ""
               } ${dimmed ? "opacity-45" : "opacity-100"}`}
             >
               <div className="flex min-w-0 items-center gap-2">
@@ -162,11 +162,11 @@ export function ActivityRings({
                     boxShadow: `0 0 8px ${ring.color}`,
                   }}
                 />
-                <span className="text-xs font-medium text-zinc-200">
+                <span className="text-xs font-medium text-slate-800 dark:text-slate-200">
                   {ring.label}
                 </span>
               </div>
-              <span className="truncate text-xs font-medium text-zinc-400">
+              <span className="truncate text-xs font-medium text-slate-500 dark:text-slate-400">
                 {ring.detail}
               </span>
             </div>
@@ -228,11 +228,11 @@ export function WeeklyFocusChart({
     <div>
       <div className="mb-1 flex min-h-[22px] items-center justify-end">
         {hoveredDay ? (
-          <span className="rounded-full border border-sky-400/30 bg-sky-500/15 px-2.5 py-0.5 text-[10.5px] font-medium text-sky-200">
+          <span className="rounded-full border border-sky-200 bg-sky-50 px-2.5 py-0.5 text-[10.5px] font-medium text-sky-700 dark:border-sky-400/30 dark:bg-sky-500/15 dark:text-sky-200">
             {hoveredDay.shortDay} · {hoveredDay.mins} mins
           </span>
         ) : (
-          <span className="text-[10.5px] text-zinc-500">
+          <span className="text-[10.5px] text-slate-500 dark:text-slate-400">
             Hover a bar to inspect
           </span>
         )}
@@ -247,11 +247,11 @@ export function WeeklyFocusChart({
         >
           <defs>
             <linearGradient id="focusBarGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#38BDF8" />
+              <stop offset="0%" stopColor="#0EA5E9" />
               <stop offset="100%" stopColor="#6366F1" />
             </linearGradient>
             <linearGradient id="focusBarHover" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#7DD3FC" />
+              <stop offset="0%" stopColor="#38BDF8" />
               <stop offset="100%" stopColor="#818CF8" />
             </linearGradient>
           </defs>
@@ -262,7 +262,7 @@ export function WeeklyFocusChart({
             x2="280"
             y1={targetY}
             y2={targetY}
-            stroke="rgba(255,255,255,0.14)"
+            stroke="var(--chart-grid)"
             strokeDasharray="3 4"
             strokeWidth="1"
           />
@@ -311,13 +311,11 @@ export function WeeklyFocusChart({
                       ? hovered
                         ? "url(#focusBarHover)"
                         : "url(#focusBarGrad)"
-                      : hovered
-                        ? "rgba(255,255,255,0.18)"
-                        : "rgba(255,255,255,0.08)"
+                      : "var(--chart-bar-empty)"
                   }
                   style={
                     hovered && d.mins > 0
-                      ? { filter: "drop-shadow(0 0 10px rgba(56,189,248,0.45))" }
+                      ? { filter: "drop-shadow(0 0 8px rgba(14,165,233,0.4))" }
                       : undefined
                   }
                 >
@@ -328,7 +326,11 @@ export function WeeklyFocusChart({
                     x={x + barW / 2}
                     y={Math.max(10, y - 5)}
                     textAnchor="middle"
-                    fill={hovered ? "#F5F7FA" : "#A1A1AA"}
+                    fill={
+                      hovered
+                        ? "var(--chart-label-strong)"
+                        : "var(--chart-label)"
+                    }
                     fontSize="8.5"
                     fontWeight={hovered ? "600" : "500"}
                   >
@@ -339,7 +341,11 @@ export function WeeklyFocusChart({
                   x={x + barW / 2}
                   y="112"
                   textAnchor="middle"
-                  fill={idx === 6 || hovered ? "#F5F7FA" : "#71717A"}
+                  fill={
+                    idx === 6 || hovered
+                      ? "var(--chart-label-strong)"
+                      : "var(--chart-label)"
+                  }
                   fontSize="9.5"
                   fontWeight={idx === 6 || hovered ? "600" : "500"}
                 >
@@ -350,9 +356,12 @@ export function WeeklyFocusChart({
           })}
         </svg>
       </div>
-      <div className="mt-2 flex items-center justify-between text-[11px] text-zinc-400">
+      <div className="mt-2 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
         <span>
-          7-day total: <strong className="text-zinc-200">{total7d}m</strong>
+          7-day total:{" "}
+          <strong className="text-slate-900 dark:text-slate-200">
+            {total7d}m
+          </strong>
         </span>
         <span>Target line: {targetMins}m/day</span>
       </div>
@@ -392,10 +401,13 @@ export function HabitHeatmap({ logs }: HabitHeatmapProps) {
   }
 
   const getCellStyle = (count: number) => {
-    if (count === 0) return "bg-white/[0.05] border-white/[0.06]";
-    if (count === 1) return "bg-emerald-500/30 border-emerald-400/25";
-    if (count === 2) return "bg-emerald-500/55 border-emerald-400/40";
-    return "bg-emerald-400/85 border-emerald-300/60 shadow-[0_0_10px_rgba(52,211,153,0.35)]";
+    if (count === 0)
+      return "bg-slate-200/75 border-slate-300/60 dark:bg-white/[0.06] dark:border-white/[0.08]";
+    if (count === 1)
+      return "bg-emerald-200 border-emerald-300 dark:bg-emerald-500/35 dark:border-emerald-400/30";
+    if (count === 2)
+      return "bg-emerald-400 border-emerald-500/60 dark:bg-emerald-500/60 dark:border-emerald-400/45";
+    return "bg-emerald-500 border-emerald-600/60 shadow-[0_0_8px_rgba(16,185,129,0.35)] dark:bg-emerald-400/85 dark:border-emerald-300/60";
   };
 
   const activeDays = cells.filter((c) => c.count > 0).length;
@@ -424,23 +436,25 @@ export function HabitHeatmap({ logs }: HabitHeatmapProps) {
         ))}
       </div>
 
-      <div className="mt-3 flex min-h-[22px] flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-400">
+      <div className="mt-3 flex min-h-[22px] flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
         {hoveredCell ? (
-          <span className="rounded-full border border-emerald-400/30 bg-emerald-500/15 px-2.5 py-0.5 text-[10.5px] font-medium text-emerald-200">
+          <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[10.5px] font-medium text-emerald-700 dark:border-emerald-400/30 dark:bg-emerald-500/15 dark:text-emerald-200">
             {hoveredCell.dateStr} · {hoveredCell.count} check-in(s)
           </span>
         ) : (
           <span>
-            <strong className="text-zinc-200">{activeDays}</strong> / 28 active
-            days
+            <strong className="text-slate-900 dark:text-slate-200">
+              {activeDays}
+            </strong>{" "}
+            / 28 active days
           </span>
         )}
         <div className="flex items-center gap-1">
           <span>Less</span>
-          <span className="h-2.5 w-2.5 rounded-xs bg-white/[0.06]" />
-          <span className="h-2.5 w-2.5 rounded-xs bg-emerald-500/35" />
-          <span className="h-2.5 w-2.5 rounded-xs bg-emerald-500/60" />
-          <span className="h-2.5 w-2.5 rounded-xs bg-emerald-400/90" />
+          <span className="h-2.5 w-2.5 rounded-xs bg-slate-200 dark:bg-white/[0.08]" />
+          <span className="h-2.5 w-2.5 rounded-xs bg-emerald-200 dark:bg-emerald-500/35" />
+          <span className="h-2.5 w-2.5 rounded-xs bg-emerald-400 dark:bg-emerald-500/60" />
+          <span className="h-2.5 w-2.5 rounded-xs bg-emerald-500 dark:bg-emerald-400/90" />
           <span>More</span>
         </div>
       </div>
@@ -542,7 +556,7 @@ export function SixDomainRadar({
               key={r}
               points={pts}
               fill="none"
-              stroke="rgba(255,255,255,0.08)"
+              stroke="var(--chart-grid)"
               strokeWidth="1"
             />
           );
@@ -560,9 +574,7 @@ export function SixDomainRadar({
                 x2={outer.x}
                 y2={outer.y}
                 stroke={
-                  hovered
-                    ? "rgba(129,140,248,0.4)"
-                    : "rgba(255,255,255,0.07)"
+                  hovered ? "rgba(99,102,241,0.5)" : "var(--chart-grid)"
                 }
                 strokeWidth="1"
               />
@@ -570,7 +582,9 @@ export function SixDomainRadar({
                 x={outer.labelX}
                 y={outer.labelY + 3}
                 textAnchor="middle"
-                fill={hovered ? "#FFFFFF" : "#A1A1AA"}
+                fill={
+                  hovered ? "var(--chart-label-strong)" : "var(--chart-label)"
+                }
                 fontSize="9"
                 fontWeight={hovered ? "600" : "500"}
               >
@@ -583,8 +597,8 @@ export function SixDomainRadar({
         {/* Active Balance Polygon */}
         <motion.polygon
           points={polygonPoints}
-          fill="rgba(99, 102, 241, 0.24)"
-          stroke="#818CF8"
+          fill="rgba(99, 102, 241, 0.22)"
+          stroke="#6366F1"
           strokeWidth="1.8"
           style={{ transformOrigin: "100px 92px" }}
           initial={{ opacity: 0, scale: 0.35 }}
@@ -600,10 +614,10 @@ export function SixDomainRadar({
               key={pt.domain}
               cx={pt.x}
               cy={pt.y}
-              r={hovered ? 5 : 3.4}
+              r={hovered ? 5 : 3.6}
               fill={LIFE_DOMAIN_META[pt.domain].color}
-              stroke="#07090E"
-              strokeWidth="1"
+              stroke="var(--chart-vertex-stroke)"
+              strokeWidth="1.2"
               className="cursor-pointer"
               initial={{ opacity: 0, scale: 0 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -619,7 +633,7 @@ export function SixDomainRadar({
 
       <div className="mt-1 min-h-[22px] text-center">
         {hoveredDomain ? (
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-400/30 bg-indigo-500/15 px-2.5 py-0.5 text-[10.5px] font-medium text-indigo-200">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-[10.5px] font-medium text-indigo-700 dark:border-indigo-400/30 dark:bg-indigo-500/15 dark:text-indigo-200">
             <span
               className="h-1.5 w-1.5 rounded-full"
               style={{ backgroundColor: LIFE_DOMAIN_META[hoveredDomain].color }}
@@ -628,7 +642,7 @@ export function SixDomainRadar({
             pts
           </span>
         ) : (
-          <span className="text-[10.5px] text-zinc-500">
+          <span className="text-[10.5px] text-slate-500 dark:text-slate-400">
             Hover a vertex to inspect domain score
           </span>
         )}

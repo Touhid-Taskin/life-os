@@ -30,9 +30,12 @@ const CATEGORY_LABEL: Record<MemoryCategory, string> = {
 };
 
 const STATUS_BADGE: Record<MemoryStatus, string> = {
-  proposed: "bg-amber-500/15 text-amber-300 border-amber-400/30",
-  confirmed: "bg-emerald-500/15 text-emerald-300 border-emerald-400/30",
-  archived: "bg-white/[0.06] text-zinc-400 border-white/10",
+  proposed:
+    "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-400/30",
+  confirmed:
+    "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-400/30",
+  archived:
+    "bg-slate-100 text-slate-600 border-slate-200 dark:bg-white/[0.06] dark:text-slate-400 dark:border-white/10",
 };
 
 export function MemoryInspector() {
@@ -118,14 +121,15 @@ export function MemoryInspector() {
   return (
     <section className="life-card rounded-2xl p-6">
       <div className="flex items-center gap-2">
-        <ShieldCheck className="h-4 w-4 text-indigo-400" />
-        <h3 className="text-sm font-semibold text-white">
+        <ShieldCheck className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+        <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
           Persistent Memory Manager
         </h3>
       </div>
-      <p className="mt-1 text-xs leading-relaxed text-zinc-400">
+      <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
         Inspect, confirm, edit, or delete what LIFE OS remembers about your
-        preferences, goals, and behavior. Only <strong className="text-zinc-200">confirmed</strong>{" "}
+        preferences, goals, and behavior. Only{" "}
+        <strong className="text-slate-900 dark:text-slate-200">confirmed</strong>{" "}
         memories are sent to Gemini.
       </p>
 
@@ -138,10 +142,10 @@ export function MemoryInspector() {
             onClick={() => setFilter(btn.key)}
             className={`rounded-full border px-2.5 py-1 text-[11px] font-medium transition ${
               filter === btn.key
-                ? "border-white/25 bg-white text-[#07090E]"
+                ? "border-slate-900 bg-slate-900 text-white dark:border-white/25 dark:bg-white dark:text-slate-900"
                 : btn.key === "proposed" && proposedCount > 0
-                  ? "border-amber-400/30 bg-amber-500/15 text-amber-300"
-                  : "border-white/[0.08] bg-white/[0.03] text-zinc-400 hover:text-white"
+                  ? "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-400/30 dark:bg-amber-500/15 dark:text-amber-300"
+                  : "border-slate-900/10 bg-white/60 text-slate-600 hover:text-slate-900 dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-slate-400 dark:hover:text-white"
             }`}
           >
             {btn.label}
@@ -178,29 +182,28 @@ export function MemoryInspector() {
       </form>
 
       {error && (
-        <div className="mt-3 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+        <div className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300">
           {error}
         </div>
       )}
 
       <div className="mt-4 space-y-2.5">
         {loading ? (
-          <p className="text-xs text-zinc-400">Loading memories...</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            Loading memories...
+          </p>
         ) : filtered.length === 0 ? (
-          <p className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4 text-xs text-zinc-400">
+          <p className="life-subcard rounded-xl p-4 text-xs text-slate-500 dark:text-slate-400">
             No memories match this filter yet.
           </p>
         ) : (
           filtered.map((mem) => {
             const isEditing = editingId === mem.id;
             return (
-              <div
-                key={mem.id}
-                className="rounded-xl border border-white/[0.07] bg-white/[0.03] p-3"
-              >
+              <div key={mem.id} className="life-subcard rounded-xl p-3">
                 <div className="flex flex-wrap items-center justify-between gap-1.5">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="rounded-md bg-white/[0.07] px-2 py-0.5 text-[10px] font-medium text-zinc-200">
+                    <span className="rounded-md bg-slate-900/[0.06] px-2 py-0.5 text-[10px] font-medium text-slate-700 dark:bg-white/[0.08] dark:text-slate-200">
                       {CATEGORY_LABEL[mem.category]}
                     </span>
                     <span
@@ -208,7 +211,7 @@ export function MemoryInspector() {
                     >
                       {mem.status}
                     </span>
-                    <span className="text-[10px] text-zinc-400">
+                    <span className="text-[10px] text-slate-500 dark:text-slate-400">
                       {Math.round(mem.confidence * 100)}% · {mem.provenance}
                     </span>
                   </div>
@@ -223,7 +226,7 @@ export function MemoryInspector() {
                           )
                         }
                         title="Confirm memory"
-                        className="rounded-lg p-1 text-emerald-400 hover:bg-emerald-500/15"
+                        className="rounded-lg p-1 text-emerald-600 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-500/15"
                       >
                         <Check className="h-3.5 w-3.5" />
                       </button>
@@ -235,7 +238,7 @@ export function MemoryInspector() {
                         setEditingText(mem.content);
                       }}
                       title="Edit memory"
-                      className="rounded-lg p-1 text-zinc-400 hover:text-white"
+                      className="rounded-lg p-1 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
                     >
                       <Pencil className="h-3.5 w-3.5" />
                     </button>
@@ -248,7 +251,7 @@ export function MemoryInspector() {
                           )
                         }
                         title="Archive memory"
-                        className="rounded-lg p-1 text-zinc-400 hover:text-white"
+                        className="rounded-lg p-1 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
                       >
                         <Archive className="h-3.5 w-3.5" />
                       </button>
@@ -259,7 +262,7 @@ export function MemoryInspector() {
                         void deleteMemory(mem.id).then(loadMemories)
                       }
                       title="Delete memory"
-                      className="rounded-lg p-1 text-zinc-500 hover:text-rose-400"
+                      className="rounded-lg p-1 text-slate-400 hover:text-rose-600 dark:text-slate-500 dark:hover:text-rose-400"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -290,7 +293,7 @@ export function MemoryInspector() {
                     </button>
                   </div>
                 ) : (
-                  <p className="mt-1.5 text-xs leading-relaxed text-zinc-200">
+                  <p className="mt-1.5 text-xs leading-relaxed text-slate-700 dark:text-slate-200">
                     {mem.content}
                   </p>
                 )}

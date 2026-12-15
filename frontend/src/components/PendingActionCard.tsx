@@ -39,33 +39,33 @@ export function PendingActionCard({
   }
 
   return (
-    <div className="rounded-2xl border border-amber-400/30 bg-amber-500/[0.08] p-4 backdrop-blur-md">
+    <div className="rounded-2xl border border-amber-200 bg-amber-50/80 p-4 backdrop-blur-md dark:border-amber-400/30 dark:bg-amber-500/[0.08]">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <ShieldAlert className="h-4 w-4 shrink-0 text-amber-400" />
-            <span className="text-[11px] font-semibold uppercase tracking-wide text-amber-300">
+            <ShieldAlert className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+            <span className="text-[11px] font-semibold uppercase tracking-wide text-amber-800 dark:text-amber-300">
               {label}
             </span>
             {!isPending && (
               <span
                 className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase ${
                   action.status === "executed" || action.status === "approved"
-                    ? "bg-emerald-500/20 text-emerald-300"
+                    ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300"
                     : action.status === "rejected"
-                      ? "bg-white/10 text-zinc-300"
-                      : "bg-rose-500/20 text-rose-300"
+                      ? "bg-slate-200 text-slate-700 dark:bg-white/10 dark:text-slate-300"
+                      : "bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300"
                 }`}
               >
                 {action.status}
               </span>
             )}
           </div>
-          <p className="mt-1.5 text-sm font-medium text-white">
+          <p className="mt-1.5 text-sm font-medium text-slate-900 dark:text-white">
             {action.summary}
           </p>
           {action.reason && (
-            <p className="mt-1 text-xs leading-relaxed text-zinc-300">
+            <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
               {action.reason}
             </p>
           )}
@@ -99,7 +99,7 @@ export function PendingActionCard({
         <button
           type="button"
           onClick={() => setExpanded((prev) => !prev)}
-          className="inline-flex items-center gap-1 text-[11px] font-medium text-zinc-400 hover:text-zinc-200"
+          className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
         >
           {expanded ? (
             <>
@@ -113,7 +113,7 @@ export function PendingActionCard({
         </button>
 
         {expanded && (
-          <pre className="mt-2 overflow-x-auto rounded-xl border border-white/[0.08] bg-black/40 p-3 text-[11px] text-zinc-300">
+          <pre className="mt-2 overflow-x-auto rounded-xl border border-slate-900/[0.08] bg-white/80 p-3 text-[11px] text-slate-800 dark:border-white/[0.08] dark:bg-black/30 dark:text-slate-300">
             {JSON.stringify(
               action.execution_result
                 ? { arguments: action.arguments, result: action.execution_result }

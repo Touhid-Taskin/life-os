@@ -162,7 +162,7 @@ export default function ReflectionsPage() {
           <div className="mx-auto max-w-3xl">
             <MotionCard index={0} hover={false} className="p-6">
               <form onSubmit={handleSave}>
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-900/[0.08] pb-4 dark:border-white/[0.08]">
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
@@ -176,7 +176,7 @@ export default function ReflectionsPage() {
                       type="date"
                       value={selectedDate}
                       onChange={(e) => setSelectedDate(e.target.value)}
-                      className="life-input px-3 py-1.5 text-sm font-medium text-white"
+                      className="life-input px-3 py-1.5 text-sm font-medium"
                     />
                     <button
                       type="button"
@@ -189,7 +189,7 @@ export default function ReflectionsPage() {
                   </div>
 
                   <div className="flex items-center gap-1.5">
-                    <span className="mr-1.5 text-xs font-medium text-zinc-400">
+                    <span className="mr-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
                       Mood
                     </span>
                     {[1, 2, 3, 4, 5].map((m) => {
@@ -201,15 +201,15 @@ export default function ReflectionsPage() {
                           onClick={() => setMoodScore(m)}
                           className={`relative h-8 w-8 rounded-lg border text-xs font-semibold transition ${
                             active
-                              ? "border-transparent text-indigo-100"
-                              : "border-white/[0.08] bg-white/[0.03] text-zinc-400 hover:border-white/20 hover:text-zinc-200"
+                              ? "border-transparent text-indigo-700 dark:text-indigo-100"
+                              : "border-slate-900/10 bg-white/60 text-slate-500 hover:border-slate-900/20 hover:text-slate-900 dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-slate-400 dark:hover:border-white/20 dark:hover:text-slate-200"
                           }`}
                         >
                           {active && (
                             <motion.span
                               layoutId="mood-pill"
                               transition={SPRING_SNAPPY}
-                              className="absolute inset-0 rounded-lg border border-indigo-400/50 bg-indigo-500/25 shadow-[0_0_12px_rgba(99,102,241,0.3)]"
+                              className="absolute inset-0 rounded-lg border border-indigo-300 bg-indigo-50 shadow-xs dark:border-indigo-400/50 dark:bg-indigo-500/25 dark:shadow-[0_0_12px_rgba(99,102,241,0.3)]"
                             />
                           )}
                           <span className="relative z-10">{m}</span>
@@ -220,13 +220,13 @@ export default function ReflectionsPage() {
                 </div>
 
                 {loading ? (
-                  <p className="mt-6 text-xs text-zinc-400">
+                  <p className="mt-6 text-xs text-slate-500 dark:text-slate-400">
                     Loading reflection...
                   </p>
                 ) : (
                   <div className="mt-5 space-y-4">
                     <div>
-                      <label className="mb-1.5 block text-xs font-medium text-zinc-300">
+                      <label className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
                         What went well today?
                       </label>
                       <textarea
@@ -239,7 +239,7 @@ export default function ReflectionsPage() {
                     </div>
 
                     <div>
-                      <label className="mb-1.5 block text-xs font-medium text-zinc-300">
+                      <label className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
                         What went wrong or got in the way?
                       </label>
                       <textarea
@@ -252,7 +252,7 @@ export default function ReflectionsPage() {
                     </div>
 
                     <div>
-                      <label className="mb-1.5 block text-xs font-medium text-zinc-300">
+                      <label className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
                         What did you learn today?
                       </label>
                       <textarea
@@ -265,7 +265,7 @@ export default function ReflectionsPage() {
                     </div>
 
                     <div>
-                      <label className="mb-1.5 block text-xs font-medium text-zinc-300">
+                      <label className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
                         Three things I&apos;m grateful for
                       </label>
                       <div className="grid gap-2.5 sm:grid-cols-3">
@@ -293,15 +293,15 @@ export default function ReflectionsPage() {
                       </div>
                     </div>
 
-                    <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3.5">
+                    <div className="life-subcard rounded-xl p-3.5">
                       <button
                         type="button"
                         onClick={() => setShowSpiritual((s) => !s)}
-                        className="flex w-full items-center justify-between text-xs font-medium text-zinc-300 hover:text-white"
+                        className="flex w-full items-center justify-between text-xs font-medium text-slate-700 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
                       >
                         <span>Prayer &amp; Spiritual Reflection (optional)</span>
                         <ChevronDown
-                          className={`h-4 w-4 text-zinc-400 transition-transform ${
+                          className={`h-4 w-4 text-slate-400 transition-transform ${
                             showSpiritual ? "rotate-180" : ""
                           }`}
                         />
@@ -320,12 +320,12 @@ export default function ReflectionsPage() {
                 )}
 
                 {error && (
-                  <div className="mt-4 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-200">
+                  <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200">
                     {error}
                   </div>
                 )}
                 {savedMsg && (
-                  <div className="mt-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-200">
+                  <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200">
                     {savedMsg}
                   </div>
                 )}
@@ -347,15 +347,15 @@ export default function ReflectionsPage() {
 
         {activeTab === "history" && (
           <MotionCard index={0} className="p-6">
-            <h3 className="text-sm font-semibold text-white">
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
               Past Reflections
             </h3>
-            <p className="mt-1 text-xs text-zinc-400">
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
               Select any date to review or update its entry.
             </p>
             <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {history.length === 0 ? (
-                <p className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4 text-xs text-zinc-400 sm:col-span-2 lg:col-span-3">
+                <p className="life-subcard rounded-xl p-4 text-xs text-slate-500 dark:text-slate-400 sm:col-span-2 lg:col-span-3">
                   No reflections saved yet.
                 </p>
               ) : (
@@ -369,20 +369,20 @@ export default function ReflectionsPage() {
                     }}
                     className={`rounded-xl border p-4 text-left transition ${
                       item.reflection_date === selectedDate
-                        ? "border-indigo-400/40 bg-indigo-500/10"
-                        : "border-white/[0.07] bg-white/[0.025] hover:border-white/15 hover:bg-white/[0.05]"
+                        ? "border-indigo-300 bg-indigo-50/70 dark:border-indigo-400/40 dark:bg-indigo-500/10"
+                        : "life-subcard hover:border-slate-900/15 dark:hover:border-white/15"
                     }`}
                   >
-                    <div className="flex items-center justify-between text-xs font-semibold text-white">
+                    <div className="flex items-center justify-between text-xs font-semibold text-slate-900 dark:text-white">
                       <span>{item.reflection_date}</span>
                       {item.mood_score && (
-                        <span className="rounded-md bg-white/[0.06] px-2 py-0.5 text-[11px] font-medium text-zinc-300">
+                        <span className="rounded-md bg-slate-900/[0.06] px-2 py-0.5 text-[11px] font-medium text-slate-700 dark:bg-white/[0.06] dark:text-slate-300">
                           Mood {item.mood_score}/5
                         </span>
                       )}
                     </div>
                     {(item.learned || item.went_well) && (
-                      <p className="mt-2 line-clamp-2 text-xs text-zinc-400">
+                      <p className="mt-2 line-clamp-2 text-xs text-slate-600 dark:text-slate-400">
                         {item.learned || item.went_well}
                       </p>
                     )}

@@ -88,23 +88,28 @@ function formatDeadline(iso: string | null): { label: string; overdue: boolean }
 const PRIORITY_META: Record<number, { label: string; badgeClass: string }> = {
   5: {
     label: "Critical",
-    badgeClass: "bg-rose-500/15 text-rose-300 border-rose-400/25",
+    badgeClass:
+      "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-400/25",
   },
   4: {
     label: "High",
-    badgeClass: "bg-amber-500/15 text-amber-300 border-amber-400/25",
+    badgeClass:
+      "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-400/25",
   },
   3: {
     label: "Normal",
-    badgeClass: "bg-white/[0.06] text-zinc-300 border-white/[0.1]",
+    badgeClass:
+      "bg-slate-100 text-slate-700 border-slate-200 dark:bg-white/[0.06] dark:text-slate-300 dark:border-white/[0.1]",
   },
   2: {
     label: "Low",
-    badgeClass: "bg-white/[0.04] text-zinc-400 border-white/[0.07]",
+    badgeClass:
+      "bg-slate-50 text-slate-600 border-slate-200/80 dark:bg-white/[0.04] dark:text-slate-400 dark:border-white/[0.07]",
   },
   1: {
     label: "Optional",
-    badgeClass: "bg-white/[0.03] text-zinc-500 border-white/[0.06]",
+    badgeClass:
+      "bg-slate-50 text-slate-500 border-slate-200/60 dark:bg-white/[0.03] dark:text-slate-500 dark:border-white/[0.06]",
   },
 };
 
@@ -269,11 +274,11 @@ export default function DashboardPage() {
       }
     >
       {error && (
-        <div className="mb-6 flex items-start gap-3 rounded-2xl border border-amber-400/30 bg-amber-500/10 p-4 text-sm text-amber-200">
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+        <div className="mb-6 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800 dark:border-amber-400/30 dark:bg-amber-500/10 dark:text-amber-200">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
           <div className="flex-1">
             <p className="font-medium">{error}</p>
-            <p className="mt-1 text-xs text-amber-300/80">
+            <p className="mt-1 text-xs opacity-80">
               Ensure the FastAPI backend is running on port 8000.
             </p>
           </div>
@@ -289,11 +294,11 @@ export default function DashboardPage() {
 
       {loading && !summary ? (
         <div className="space-y-5">
-          <div className="h-44 animate-pulse rounded-2xl border border-white/[0.06] bg-white/[0.03]" />
-          <div className="h-10 w-80 animate-pulse rounded-2xl bg-white/[0.04]" />
+          <div className="h-44 animate-pulse rounded-2xl border border-slate-900/[0.06] bg-white/60 dark:border-white/[0.06] dark:bg-white/[0.04]" />
+          <div className="h-10 w-80 animate-pulse rounded-2xl bg-slate-200/70 dark:bg-white/[0.04]" />
           <div className="grid gap-5 lg:grid-cols-3">
-            <div className="h-64 animate-pulse rounded-2xl border border-white/[0.06] bg-white/[0.03] lg:col-span-2" />
-            <div className="h-64 animate-pulse rounded-2xl border border-white/[0.06] bg-white/[0.03]" />
+            <div className="h-64 animate-pulse rounded-2xl border border-slate-900/[0.06] bg-white/60 dark:border-white/[0.06] dark:bg-white/[0.04] lg:col-span-2" />
+            <div className="h-64 animate-pulse rounded-2xl border border-slate-900/[0.06] bg-white/60 dark:border-white/[0.06] dark:bg-white/[0.04]" />
           </div>
         </div>
       ) : (
@@ -313,37 +318,37 @@ export default function DashboardPage() {
               </div>
 
               <div className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-3">
-                <div className="rounded-2xl border border-white/[0.07] bg-white/[0.025] p-4">
-                  <p className="text-[11px] font-medium text-zinc-400">
+                <div className="life-subcard rounded-2xl p-4">
+                  <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
                     Tasks Done Today
                   </p>
-                  <p className="mt-1.5 text-2xl font-semibold text-white">
+                  <p className="mt-1.5 text-2xl font-semibold text-slate-900 dark:text-white">
                     <AnimatedNumber value={summary?.task_counts.done ?? 0} />{" "}
-                    <span className="text-xs font-normal text-zinc-400">
+                    <span className="text-xs font-normal text-slate-500 dark:text-slate-400">
                       / {summary?.task_counts.total ?? 0}
                     </span>
                   </p>
                 </div>
 
-                <div className="rounded-2xl border border-white/[0.07] bg-white/[0.025] p-4">
-                  <p className="text-[11px] font-medium text-zinc-400">
+                <div className="life-subcard rounded-2xl p-4">
+                  <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
                     Deep Work Minutes
                   </p>
-                  <p className="mt-1.5 text-2xl font-semibold text-sky-300">
+                  <p className="mt-1.5 text-2xl font-semibold text-sky-600 dark:text-sky-300">
                     <AnimatedNumber value={todayFocusMins} suffix="m" />{" "}
-                    <span className="text-xs font-normal text-zinc-400">
+                    <span className="text-xs font-normal text-slate-500 dark:text-slate-400">
                       / {focusTarget}m
                     </span>
                   </p>
                 </div>
 
-                <div className="rounded-2xl border border-white/[0.07] bg-white/[0.025] p-4">
-                  <p className="text-[11px] font-medium text-zinc-400">
+                <div className="life-subcard rounded-2xl p-4">
+                  <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
                     Habits Logged
                   </p>
-                  <p className="mt-1.5 text-2xl font-semibold text-emerald-300">
+                  <p className="mt-1.5 text-2xl font-semibold text-emerald-600 dark:text-emerald-300">
                     <AnimatedNumber value={habitsLoggedToday} />{" "}
-                    <span className="text-xs font-normal text-zinc-400">
+                    <span className="text-xs font-normal text-slate-500 dark:text-slate-400">
                       / {habits.length}
                     </span>
                   </p>
@@ -355,7 +360,7 @@ export default function DashboardPage() {
                   href="/focus"
                   className="life-btn-ghost inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-medium"
                 >
-                  <Timer className="h-3.5 w-3.5 text-sky-400" />
+                  <Timer className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" />
                   Start Focus
                 </Link>
                 <Link
@@ -400,32 +405,32 @@ export default function DashboardPage() {
                 <MotionCard index={1} className="p-6 lg:col-span-2">
                   <div className="mb-4 flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                      <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-500/15 text-indigo-400 ring-1 ring-indigo-400/20">
+                      <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 ring-1 ring-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-400 dark:ring-indigo-400/20">
                         <ListChecks className="h-4 w-4" />
                       </span>
                       <div>
-                        <h3 className="text-sm font-semibold text-white">
+                        <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
                           Today&apos;s Priorities
                         </h3>
-                        <p className="text-xs text-zinc-400">
+                        <p className="text-xs text-slate-500 dark:text-slate-400">
                           Top active tasks ranked by priority and deadline
                         </p>
                       </div>
                     </div>
                     <Link
                       href="/goals"
-                      className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-zinc-400 transition hover:bg-white/[0.06] hover:text-white"
+                      className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-slate-500 transition hover:bg-slate-900/[0.05] hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/[0.06] dark:hover:text-white"
                     >
                       Manage all <ArrowRight className="h-3 w-3" />
                     </Link>
                   </div>
 
                   {!summary || summary.todays_priorities.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center rounded-2xl border border-white/[0.06] bg-white/[0.02] px-6 py-10 text-center">
-                      <p className="text-sm font-medium text-white">
+                    <div className="life-subcard flex flex-col items-center justify-center rounded-2xl px-6 py-10 text-center">
+                      <p className="text-sm font-medium text-slate-900 dark:text-white">
                         Your priority queue is clear
                       </p>
-                      <p className="mt-1 max-w-sm text-xs text-zinc-400">
+                      <p className="mt-1 max-w-sm text-xs text-slate-500 dark:text-slate-400">
                         Add a priority task or ask LIFE OS to draft today&apos;s
                         schedule from your goals.
                       </p>
@@ -460,7 +465,7 @@ export default function DashboardPage() {
                               animate={{ opacity: 1, y: 0 }}
                               exit={{ opacity: 0, x: -12 }}
                               transition={{ duration: 0.2 }}
-                              className="group flex items-center justify-between gap-3 rounded-xl border border-white/[0.06] bg-white/[0.025] px-3.5 py-2.5 transition hover:border-white/[0.14] hover:bg-white/[0.05]"
+                              className="life-subcard group flex items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 transition hover:border-slate-900/15 dark:hover:border-white/[0.16]"
                             >
                               <div className="flex min-w-0 items-start gap-3">
                                 <button
@@ -468,12 +473,12 @@ export default function DashboardPage() {
                                   disabled={busy}
                                   onClick={() => void handleCompleteTask(task)}
                                   title="Mark complete"
-                                  className="mt-0.5 text-zinc-500 transition hover:text-emerald-400 disabled:opacity-40"
+                                  className="mt-0.5 text-slate-400 transition hover:text-emerald-600 disabled:opacity-40 dark:text-slate-500 dark:hover:text-emerald-400"
                                 >
                                   <CheckCircle2 className="h-4.5 w-4.5" />
                                 </button>
                                 <div className="min-w-0">
-                                  <p className="truncate text-sm font-medium text-zinc-100">
+                                  <p className="truncate text-sm font-medium text-slate-900 dark:text-slate-100">
                                     {task.title}
                                   </p>
                                   <div className="mt-1 flex flex-wrap items-center gap-1.5">
@@ -484,13 +489,13 @@ export default function DashboardPage() {
                                       {prio.label}
                                     </span>
                                     {task.estimated_mins && (
-                                      <span className="inline-flex items-center gap-1 text-[11px] text-zinc-400">
+                                      <span className="inline-flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400">
                                         <Clock className="h-3 w-3" />
                                         {task.estimated_mins}m
                                       </span>
                                     )}
                                     {task.postpone_count > 0 && (
-                                      <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[10.5px] font-medium text-amber-300">
+                                      <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10.5px] font-medium text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">
                                         Postponed {task.postpone_count}×
                                       </span>
                                     )}
@@ -519,39 +524,39 @@ export default function DashboardPage() {
                   <MotionCard index={2} className="p-6">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2.5">
-                        <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-sky-500/15 text-sky-400 ring-1 ring-sky-400/20">
+                        <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-sky-50 text-sky-600 ring-1 ring-sky-200 dark:bg-sky-500/15 dark:text-sky-400 dark:ring-sky-400/20">
                           <Timer className="h-4 w-4" />
                         </span>
-                        <h3 className="text-sm font-semibold text-white">
+                        <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
                           Focus Session
                         </h3>
                       </div>
                       <Link
                         href="/focus"
-                        className="text-xs font-medium text-zinc-400 hover:text-white"
+                        className="text-xs font-medium text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
                       >
                         Open timer
                       </Link>
                     </div>
 
                     {summary?.active_focus_session ? (
-                      <div className="mt-4 rounded-xl border border-emerald-400/30 bg-emerald-500/10 p-4">
+                      <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4 dark:border-emerald-400/30 dark:bg-emerald-500/10">
                         <DomainBadge
                           domain={summary.active_focus_session.life_domain}
                         />
-                        <p className="mt-2 text-sm font-semibold text-white">
+                        <p className="mt-2 text-sm font-semibold text-slate-900 dark:text-white">
                           {summary.active_focus_session.subject}
                         </p>
-                        <p className="mt-1 text-xs text-emerald-300">
+                        <p className="mt-1 text-xs text-emerald-700 dark:text-emerald-300">
                           Target: {summary.active_focus_session.planned_mins} mins
                         </p>
                       </div>
                     ) : (
-                      <div className="mt-4 rounded-xl border border-white/[0.06] bg-white/[0.025] p-4">
-                        <p className="text-xs font-medium text-zinc-200">
+                      <div className="life-subcard mt-4 rounded-xl p-4">
+                        <p className="text-xs font-medium text-slate-800 dark:text-slate-200">
                           Ready for deep work
                         </p>
-                        <p className="mt-1 text-xs leading-relaxed text-zinc-400">
+                        <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
                           Start a timed session and log interruptions cleanly.
                         </p>
                         <Link
@@ -566,16 +571,16 @@ export default function DashboardPage() {
 
                   <MotionCard index={3} className="p-6">
                     <div className="mb-4 flex items-center gap-2.5">
-                      <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-500/15 text-amber-400 ring-1 ring-amber-400/20">
+                      <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-50 text-amber-600 ring-1 ring-amber-200 dark:bg-amber-500/15 dark:text-amber-400 dark:ring-amber-400/20">
                         <CalendarClock className="h-4 w-4" />
                       </span>
-                      <h3 className="text-sm font-semibold text-white">
+                      <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
                         Upcoming Deadlines
                       </h3>
                     </div>
 
                     {!summary || summary.upcoming_deadlines.length === 0 ? (
-                      <p className="rounded-xl border border-white/[0.06] bg-white/[0.025] p-4 text-xs text-zinc-400">
+                      <p className="life-subcard rounded-xl p-4 text-xs text-slate-500 dark:text-slate-400">
                         No deadlines in the next 7 days.
                       </p>
                     ) : (
@@ -585,14 +590,16 @@ export default function DashboardPage() {
                           return (
                             <li
                               key={task.id}
-                              className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.06] bg-white/[0.025] px-3 py-2"
+                              className="life-subcard flex items-center justify-between gap-3 rounded-xl px-3 py-2"
                             >
-                              <span className="truncate text-xs font-medium text-zinc-100">
+                              <span className="truncate text-xs font-medium text-slate-800 dark:text-slate-100">
                                 {task.title}
                               </span>
                               <span
                                 className={`shrink-0 text-[11px] font-medium ${
-                                  dl.overdue ? "text-rose-400" : "text-zinc-400"
+                                  dl.overdue
+                                    ? "text-rose-600 dark:text-rose-400"
+                                    : "text-slate-500 dark:text-slate-400"
                                 }`}
                               >
                                 {dl.label}
@@ -612,36 +619,39 @@ export default function DashboardPage() {
                 <MotionCard index={0} className="p-6">
                   <div className="mb-2 flex items-center justify-between">
                     <div>
-                      <h3 className="text-sm font-semibold text-white">
+                      <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
                         7-Day Focus Trend
                       </h3>
-                      <p className="text-xs text-zinc-400">
+                      <p className="text-xs text-slate-500 dark:text-slate-400">
                         Deep-work minutes per day
                       </p>
                     </div>
                     <Link
                       href="/focus"
-                      className="text-xs font-medium text-sky-400 hover:text-sky-300"
+                      className="text-xs font-medium text-sky-600 hover:text-sky-700 dark:text-sky-400 dark:hover:text-sky-300"
                     >
                       Timer
                     </Link>
                   </div>
-                  <WeeklyFocusChart sessions={sessions} targetMins={focusTarget} />
+                  <WeeklyFocusChart
+                    sessions={sessions}
+                    targetMins={focusTarget}
+                  />
                 </MotionCard>
 
                 <MotionCard index={1} className="p-6">
                   <div className="mb-1 flex items-center justify-between">
                     <div>
-                      <h3 className="text-sm font-semibold text-white">
+                      <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
                         6-Domain Balance
                       </h3>
-                      <p className="text-xs text-zinc-400">
+                      <p className="text-xs text-slate-500 dark:text-slate-400">
                         Momentum across all life areas
                       </p>
                     </div>
                     <Link
                       href="/goals"
-                      className="text-xs font-medium text-indigo-400 hover:text-indigo-300"
+                      className="text-xs font-medium text-indigo-600 hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300"
                     >
                       Goals
                     </Link>
@@ -654,22 +664,27 @@ export default function DashboardPage() {
                   />
                 </MotionCard>
 
-                <MotionCard index={2} className="p-6 md:col-span-2 lg:col-span-1">
+                <MotionCard
+                  index={2}
+                  className="p-6 md:col-span-2 lg:col-span-1"
+                >
                   <div className="mb-4 flex items-center justify-between">
                     <div className="flex items-center gap-2.5">
-                      <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400 ring-1 ring-emerald-400/20">
+                      <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-400 dark:ring-emerald-400/20">
                         <Flame className="h-4 w-4" />
                       </span>
                       <div>
-                        <h3 className="text-sm font-semibold text-white">
+                        <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
                           Habit Consistency
                         </h3>
-                        <p className="text-xs text-zinc-400">Last 28 days</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                          Last 28 days
+                        </p>
                       </div>
                     </div>
                     <Link
                       href="/habits"
-                      className="text-xs font-medium text-emerald-400 hover:text-emerald-300"
+                      className="text-xs font-medium text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300"
                     >
                       Log
                     </Link>
@@ -684,29 +699,30 @@ export default function DashboardPage() {
                 <MotionCard index={0} className="p-6">
                   <div className="mb-4 flex items-center justify-between">
                     <div className="flex items-center gap-2.5">
-                      <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-violet-500/15 text-violet-400 ring-1 ring-violet-400/20">
+                      <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-violet-50 text-violet-600 ring-1 ring-violet-200 dark:bg-violet-500/15 dark:text-violet-400 dark:ring-violet-400/20">
                         <Target className="h-4 w-4" />
                       </span>
-                      <h3 className="text-sm font-semibold text-white">
+                      <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
                         Active Goals
                       </h3>
                     </div>
                     <Link
                       href="/goals"
-                      className="text-xs font-medium text-zinc-400 hover:text-white"
+                      className="text-xs font-medium text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
                     >
                       All goals
                     </Link>
                   </div>
 
                   {!summary || summary.active_goals.length === 0 ? (
-                    <div className="rounded-xl border border-white/[0.06] bg-white/[0.025] p-4">
-                      <p className="text-xs text-zinc-400">
-                        Define your semester, AI/ML, fitness, and spiritual goals.
+                    <div className="life-subcard rounded-xl p-4">
+                      <p className="text-xs text-slate-500 dark:text-slate-400">
+                        Define your semester, AI/ML, fitness, and spiritual
+                        goals.
                       </p>
                       <Link
                         href="/goals"
-                        className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-indigo-300 underline underline-offset-4"
+                        className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-indigo-600 underline underline-offset-4 dark:text-indigo-300"
                       >
                         Add your first goal
                       </Link>
@@ -720,14 +736,14 @@ export default function DashboardPage() {
                         return (
                           <div key={goal.id}>
                             <div className="flex items-center justify-between gap-2">
-                              <p className="truncate text-xs font-medium text-zinc-100">
+                              <p className="truncate text-xs font-medium text-slate-800 dark:text-slate-100">
                                 {goal.title}
                               </p>
-                              <span className="shrink-0 text-[11px] font-semibold text-zinc-300">
+                              <span className="shrink-0 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
                                 {goal.progress_pct}%
                               </span>
                             </div>
-                            <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/[0.08]">
+                            <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-200/80 dark:bg-white/[0.08]">
                               <motion.div
                                 initial={{ width: 0 }}
                                 animate={{ width: `${goal.progress_pct}%` }}
@@ -738,7 +754,7 @@ export default function DashboardPage() {
                                 className="h-full rounded-full"
                                 style={{
                                   backgroundColor: meta.color,
-                                  boxShadow: `0 0 10px ${meta.color}66`,
+                                  boxShadow: `0 0 10px ${meta.color}55`,
                                 }}
                               />
                             </div>
@@ -751,18 +767,18 @@ export default function DashboardPage() {
 
                 <MotionCard
                   index={1}
-                  className="border-indigo-400/25 bg-gradient-to-br from-indigo-500/[0.12] via-[#0F1526]/90 to-violet-500/[0.10] p-6"
+                  className="border-indigo-200/80 bg-gradient-to-br from-indigo-50/90 via-white/90 to-violet-50/80 p-6 dark:border-indigo-400/25 dark:from-indigo-500/[0.14] dark:via-[#162036]/90 dark:to-violet-500/[0.12]"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
-                      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-500/20 text-indigo-300 ring-1 ring-indigo-400/30">
+                      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-100 text-indigo-600 ring-1 ring-indigo-200 dark:bg-indigo-500/20 dark:text-indigo-300 dark:ring-indigo-400/30">
                         <Sparkles className="h-4 w-4" />
                       </span>
                       <div>
-                        <h3 className="text-sm font-semibold text-white">
+                        <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
                           AI Intelligence &amp; Briefings
                         </h3>
-                        <p className="text-xs text-zinc-300">
+                        <p className="text-xs text-slate-600 dark:text-slate-300">
                           Morning plans, observations &amp; weekly reviews
                         </p>
                       </div>
@@ -784,21 +800,21 @@ export default function DashboardPage() {
                   </div>
 
                   {summary?.latest_briefing ? (
-                    <div className="mt-4 rounded-xl border border-white/[0.08] bg-black/25 p-4">
-                      <p className="text-xs font-semibold text-indigo-200">
+                    <div className="life-subcard mt-4 rounded-xl p-4">
+                      <p className="text-xs font-semibold text-indigo-700 dark:text-indigo-200">
                         {summary.latest_briefing.title} ·{" "}
                         {summary.latest_briefing.briefing_date}
                       </p>
-                      <p className="mt-1.5 whitespace-pre-line text-xs leading-relaxed text-zinc-300">
+                      <p className="mt-1.5 whitespace-pre-line text-xs leading-relaxed text-slate-700 dark:text-slate-300">
                         {summary.latest_briefing.content_markdown}
                       </p>
                     </div>
                   ) : (
-                    <p className="mt-4 rounded-xl border border-white/[0.08] bg-black/25 p-4 text-xs leading-relaxed text-zinc-300">
+                    <p className="life-subcard mt-4 rounded-xl p-4 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
                       No briefings generated yet. Visit{" "}
                       <Link
                         href="/analytics"
-                        className="font-medium text-indigo-300 underline underline-offset-4"
+                        className="font-medium text-indigo-600 underline underline-offset-4 dark:text-indigo-300"
                       >
                         Weekly Analytics
                       </Link>{" "}
@@ -821,7 +837,7 @@ export default function DashboardPage() {
       >
         <form onSubmit={handleQuickAdd} className="space-y-4">
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-zinc-300">
+            <label className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
               Task Title
             </label>
             <input
@@ -837,7 +853,7 @@ export default function DashboardPage() {
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-zinc-300">
+              <label className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
                 Life Domain
               </label>
               <select
@@ -854,7 +870,7 @@ export default function DashboardPage() {
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-zinc-300">
+              <label className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
                 Priority
               </label>
               <select
@@ -873,7 +889,7 @@ export default function DashboardPage() {
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-zinc-300">
+              <label className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
                 Estimated Minutes
               </label>
               <input
@@ -887,7 +903,7 @@ export default function DashboardPage() {
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-zinc-300">
+              <label className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
                 Optional Deadline
               </label>
               <input

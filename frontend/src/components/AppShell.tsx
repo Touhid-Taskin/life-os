@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 
 import { useAuth } from "@/components/AuthProvider";
+import { ThemeToggleButton } from "@/components/ThemeProvider";
 import {
   CommandPalette,
   SPRING_SMOOTH,
@@ -80,7 +81,7 @@ interface AppShellProps {
 
 export function LifeOSMark() {
   return (
-    <span className="life-pulse-glow inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white ring-1 ring-white/20">
+    <span className="life-pulse-glow inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white ring-1 ring-white/25">
       <svg
         viewBox="0 0 24 24"
         fill="none"
@@ -119,10 +120,10 @@ export function AppShell({ title, subtitle, action, children }: AppShellProps) {
 
   if (loading || !user) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#07090E] text-sm text-zinc-400">
+      <div className="flex min-h-screen items-center justify-center text-sm text-slate-600 dark:text-slate-300">
         <div className="flex items-center gap-3">
           <LifeOSMark />
-          <span className="font-medium tracking-tight text-zinc-200">
+          <span className="font-medium tracking-tight text-slate-800 dark:text-slate-100">
             Initializing LIFE OS...
           </span>
         </div>
@@ -145,10 +146,10 @@ export function AppShell({ title, subtitle, action, children }: AppShellProps) {
           >
             <LifeOSMark />
             <div>
-              <h1 className="text-[15px] font-semibold leading-tight tracking-tight text-white">
+              <h1 className="text-[15px] font-semibold leading-tight tracking-tight text-slate-900 dark:text-white">
                 LIFE OS
               </h1>
-              <p className="text-[10.5px] font-medium text-zinc-400">
+              <p className="text-[10.5px] font-medium text-slate-500 dark:text-slate-400">
                 Personal AI System
               </p>
             </div>
@@ -156,7 +157,7 @@ export function AppShell({ title, subtitle, action, children }: AppShellProps) {
           <button
             type="button"
             onClick={() => setMobileOpen(false)}
-            className="rounded-lg p-1.5 text-zinc-400 hover:bg-white/10 lg:hidden"
+            className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-900/[0.06] dark:text-slate-400 dark:hover:bg-white/10 lg:hidden"
             aria-label="Close navigation"
           >
             <X className="h-5 w-5" />
@@ -167,7 +168,7 @@ export function AppShell({ title, subtitle, action, children }: AppShellProps) {
         <nav className="space-y-5" aria-label="Primary">
           {NAV_GROUPS.map((group) => (
             <div key={group.heading}>
-              <p className="mb-1.5 px-3 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-zinc-500">
+              <p className="mb-1.5 px-3 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-slate-400 dark:text-slate-500">
                 {group.heading}
               </p>
               <div className="space-y-0.5">
@@ -180,8 +181,8 @@ export function AppShell({ title, subtitle, action, children }: AppShellProps) {
                       onClick={() => setMobileOpen(false)}
                       className={`group relative flex items-center gap-3 rounded-xl px-3 py-2 text-[13px] font-medium transition ${
                         active
-                          ? "text-white"
-                          : "text-zinc-400 hover:bg-white/[0.05] hover:text-zinc-100"
+                          ? "text-slate-900 dark:text-white"
+                          : "text-slate-600 hover:bg-slate-900/[0.045] hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/[0.05] dark:hover:text-slate-100"
                       }`}
                     >
                       {active && (
@@ -190,14 +191,14 @@ export function AppShell({ title, subtitle, action, children }: AppShellProps) {
                             isMobile ? "mobile-nav-pill" : "sidebar-nav-pill"
                           }
                           transition={SPRING_SNAPPY}
-                          className="absolute inset-0 rounded-xl border border-white/[0.12] bg-white/[0.10] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
+                          className="absolute inset-0 rounded-xl border border-slate-900/[0.08] bg-white shadow-sm dark:border-white/[0.12] dark:bg-white/[0.10] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
                         />
                       )}
                       <Icon
                         className={`relative z-10 h-4 w-4 shrink-0 transition ${
                           active
-                            ? "text-indigo-400"
-                            : "text-zinc-500 group-hover:text-zinc-200"
+                            ? "text-indigo-600 dark:text-indigo-400"
+                            : "text-slate-400 group-hover:text-slate-700 dark:text-slate-500 dark:group-hover:text-slate-200"
                         }`}
                       />
                       <span className="relative z-10">{label}</span>
@@ -210,18 +211,18 @@ export function AppShell({ title, subtitle, action, children }: AppShellProps) {
         </nav>
       </div>
 
-      {/* Polished Dark Glass Account Card */}
-      <div className="mt-4 rounded-2xl border border-white/[0.08] bg-white/[0.03] p-3">
+      {/* Frosted Glass Account Card */}
+      <div className="life-subcard mt-4 rounded-2xl p-3">
         <div className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500/30 to-violet-500/30 text-xs font-semibold text-indigo-200 ring-1 ring-indigo-400/30">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-xs font-semibold text-indigo-700 ring-1 ring-indigo-200 dark:bg-gradient-to-br dark:from-indigo-500/30 dark:to-violet-500/30 dark:text-indigo-200 dark:ring-indigo-400/30">
             {initial}
           </span>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-xs font-semibold text-zinc-100">
+            <p className="truncate text-xs font-semibold text-slate-900 dark:text-slate-100">
               {email}
             </p>
-            <p className="flex items-center gap-1 text-[10.5px] text-emerald-400/90">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+            <p className="flex items-center gap-1 text-[10.5px] text-emerald-600 dark:text-emerald-400/90">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400" />
               Supabase synced
             </p>
           </div>
@@ -239,9 +240,9 @@ export function AppShell({ title, subtitle, action, children }: AppShellProps) {
   );
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-[#07090E] text-[#F5F7FA] lg:flex">
+    <div className="min-h-screen overflow-x-hidden lg:flex">
       {/* Desktop Sidebar */}
-      <aside className="hidden w-[256px] shrink-0 border-r border-white/[0.07] bg-[#0B0E17]/85 backdrop-blur-2xl lg:sticky lg:top-0 lg:block lg:h-screen">
+      <aside className="hidden w-[256px] shrink-0 border-r border-slate-900/[0.08] bg-white/75 backdrop-blur-2xl dark:border-white/[0.08] dark:bg-[#161F32]/85 lg:sticky lg:top-0 lg:block lg:h-screen">
         {renderSidebarContent(false)}
       </aside>
 
@@ -254,7 +255,7 @@ export function AppShell({ title, subtitle, action, children }: AppShellProps) {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.18 }}
-              className="fixed inset-0 bg-black/60 backdrop-blur-xs"
+              className="fixed inset-0 bg-slate-950/35 backdrop-blur-xs dark:bg-black/60"
               onClick={() => setMobileOpen(false)}
             />
             <motion.aside
@@ -262,7 +263,7 @@ export function AppShell({ title, subtitle, action, children }: AppShellProps) {
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
               transition={SPRING_SMOOTH}
-              className="relative z-10 h-full w-68 border-r border-white/[0.08] bg-[#0B0E17] shadow-2xl"
+              className="relative z-10 h-full w-68 border-r border-slate-900/[0.08] bg-white/95 shadow-2xl backdrop-blur-2xl dark:border-white/[0.08] dark:bg-[#161F32]"
             >
               {renderSidebarContent(true)}
             </motion.aside>
@@ -272,23 +273,23 @@ export function AppShell({ title, subtitle, action, children }: AppShellProps) {
 
       {/* Main Content */}
       <div className="min-w-0 flex-1 overflow-x-hidden">
-        <header className="sticky top-0 z-30 border-b border-white/[0.06] bg-[#07090E]/75 backdrop-blur-xl">
+        <header className="sticky top-0 z-30 border-b border-slate-900/[0.07] bg-white/70 backdrop-blur-xl dark:border-white/[0.07] dark:bg-[#111827]/75">
           <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-8">
             <div className="flex min-w-0 items-center gap-3">
               <button
                 type="button"
                 onClick={() => setMobileOpen(true)}
-                className="rounded-xl border border-white/[0.1] bg-white/[0.05] p-2 text-zinc-100 lg:hidden"
+                className="life-btn-ghost rounded-xl p-2 lg:hidden"
                 aria-label="Open navigation"
               >
                 <Menu className="h-4 w-4" />
               </button>
               <div className="min-w-0">
-                <h2 className="truncate text-lg font-semibold tracking-tight text-white sm:text-[22px]">
+                <h2 className="truncate text-lg font-semibold tracking-tight text-slate-900 dark:text-white sm:text-[22px]">
                   {title}
                 </h2>
                 {subtitle && (
-                  <p className="truncate text-xs text-zinc-400 sm:text-[13px]">
+                  <p className="truncate text-xs text-slate-500 dark:text-slate-400 sm:text-[13px]">
                     {subtitle}
                   </p>
                 )}
@@ -296,22 +297,24 @@ export function AppShell({ title, subtitle, action, children }: AppShellProps) {
             </div>
 
             <div className="flex shrink-0 items-center gap-2">
+              <ThemeToggleButton />
+
               <button
                 type="button"
                 onClick={() => setPaletteOpen(true)}
-                className="life-btn-ghost hidden items-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-medium text-zinc-300 md:inline-flex"
+                className="life-btn-ghost hidden items-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-medium md:inline-flex"
                 title="Open Quick Jump (Ctrl+K / ⌘K)"
               >
-                <Command className="h-3.5 w-3.5 text-zinc-400" />
+                <Command className="h-3.5 w-3.5 text-slate-400 dark:text-slate-400" />
                 <span>⌘K Jump</span>
               </button>
 
               {pathname !== "/chat" && (
                 <Link
                   href="/chat"
-                  className="hidden items-center gap-1.5 rounded-xl border border-indigo-400/25 bg-indigo-500/10 px-3 py-2 text-xs font-medium text-indigo-200 transition hover:bg-indigo-500/20 sm:inline-flex"
+                  className="hidden items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-medium text-indigo-700 transition hover:bg-indigo-100 dark:border-indigo-400/25 dark:bg-indigo-500/15 dark:text-indigo-200 dark:hover:bg-indigo-500/25 sm:inline-flex"
                 >
-                  <Sparkles className="h-3.5 w-3.5 text-indigo-400" />
+                  <Sparkles className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-300" />
                   Ask LIFE OS
                 </Link>
               )}

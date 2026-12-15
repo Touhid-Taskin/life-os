@@ -192,7 +192,7 @@ export default function FocusPage() {
       subtitle="Deep-work session timer, interruption tracking, and weekly focus volume"
     >
       {error && (
-        <div className="mb-5 flex items-center gap-2 rounded-2xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs text-rose-300">
+        <div className="mb-5 flex items-center gap-2 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300">
           <AlertCircle className="h-4 w-4 shrink-0" />
           <span>{error}</span>
         </div>
@@ -201,31 +201,39 @@ export default function FocusPage() {
       {/* Layer 1: Compact 4-Stat Strip */}
       <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <MotionCard index={0} className="p-5">
-          <p className="text-xs text-zinc-400">Today Deep Work</p>
-          <p className="mt-1 text-2xl font-semibold text-white">
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            Today Deep Work
+          </p>
+          <p className="mt-1 text-2xl font-semibold text-slate-900 dark:text-white">
             <AnimatedNumber value={stats?.today_mins ?? 0} suffix=" mins" />
           </p>
         </MotionCard>
         <MotionCard index={1} className="p-5">
-          <p className="text-xs text-zinc-400">Last 7 Days</p>
-          <p className="mt-1 text-2xl font-semibold text-sky-300">
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            Last 7 Days
+          </p>
+          <p className="mt-1 text-2xl font-semibold text-sky-600 dark:text-sky-300">
             <AnimatedNumber value={stats?.week_mins ?? 0} suffix=" mins" />
           </p>
         </MotionCard>
         <MotionCard index={2} className="p-5">
-          <p className="text-xs text-zinc-400">Sessions (7d)</p>
-          <p className="mt-1 text-2xl font-semibold text-white">
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            Sessions (7d)
+          </p>
+          <p className="mt-1 text-2xl font-semibold text-slate-900 dark:text-white">
             <AnimatedNumber value={stats?.sessions_completed_7d ?? 0} />{" "}
-            <span className="text-xs font-normal text-zinc-400">
+            <span className="text-xs font-normal text-slate-500 dark:text-slate-400">
               done · {stats?.sessions_abandoned_7d ?? 0} abandoned
             </span>
           </p>
         </MotionCard>
         <MotionCard index={3} className="p-5">
-          <p className="text-xs text-zinc-400">Interruptions (7d)</p>
-          <p className="mt-1 text-2xl font-semibold text-white">
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            Interruptions (7d)
+          </p>
+          <p className="mt-1 text-2xl font-semibold text-slate-900 dark:text-white">
             <AnimatedNumber value={stats?.total_interruptions_7d ?? 0} />{" "}
-            <span className="text-xs font-normal text-zinc-400">
+            <span className="text-xs font-normal text-slate-500 dark:text-slate-400">
               avg {stats?.avg_session_mins_7d ?? 0}m/session
             </span>
           </p>
@@ -258,7 +266,7 @@ export default function FocusPage() {
               hover={false}
               className={`p-6 sm:p-8 ${
                 activeSession
-                  ? "border-emerald-400/25 shadow-[0_0_50px_-20px_rgba(52,211,153,0.45)]"
+                  ? "border-emerald-300 shadow-[0_0_40px_-18px_rgba(16,185,129,0.35)] dark:border-emerald-400/30"
                   : ""
               }`}
             >
@@ -273,13 +281,13 @@ export default function FocusPage() {
                   >
                     <div className="flex items-center justify-between gap-2">
                       <DomainBadge domain={activeSession.life_domain} />
-                      <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-xs font-medium text-emerald-300">
-                        <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700 dark:border-emerald-400/30 dark:bg-emerald-500/15 dark:text-emerald-300">
+                        <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500 dark:bg-emerald-400" />
                         Session Active
                       </span>
                     </div>
 
-                    <h3 className="mt-4 text-center text-xl font-semibold text-white">
+                    <h3 className="mt-4 text-center text-xl font-semibold text-slate-900 dark:text-white">
                       {activeSession.subject}
                     </h3>
 
@@ -294,7 +302,7 @@ export default function FocusPage() {
                           cy="90"
                           r={ringRadius}
                           fill="none"
-                          stroke="rgba(255,255,255,0.08)"
+                          stroke="var(--chart-grid)"
                           strokeWidth="10"
                         />
                         <motion.circle
@@ -309,7 +317,7 @@ export default function FocusPage() {
                           animate={{ strokeDashoffset: ringOffset }}
                           transition={{ duration: 0.5, ease: "easeOut" }}
                           style={{
-                            filter: "drop-shadow(0 0 10px rgba(56,189,248,0.5))",
+                            filter: "drop-shadow(0 0 8px rgba(14,165,233,0.4))",
                           }}
                         />
                         <defs>
@@ -320,16 +328,16 @@ export default function FocusPage() {
                             x2="1"
                             y2="1"
                           >
-                            <stop offset="0%" stopColor="#34D399" />
-                            <stop offset="100%" stopColor="#38BDF8" />
+                            <stop offset="0%" stopColor="#10B981" />
+                            <stop offset="100%" stopColor="#0EA5E9" />
                           </linearGradient>
                         </defs>
                       </svg>
                       <div className="absolute inset-0 flex flex-col items-center justify-center">
-                        <p className="font-mono text-4xl font-semibold tracking-tight text-white">
+                        <p className="font-mono text-4xl font-semibold tracking-tight text-slate-900 dark:text-white">
                           {formatElapsed(elapsedSeconds)}
                         </p>
-                        <p className="mt-1 text-[11px] text-zinc-400">
+                        <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
                           of {activeSession.planned_mins}m goal
                         </p>
                       </div>
@@ -337,7 +345,7 @@ export default function FocusPage() {
 
                     <div className="mt-4 grid gap-4 sm:grid-cols-2">
                       <div>
-                        <label className="mb-1.5 block text-xs font-medium text-zinc-300">
+                        <label className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
                           Interruptions
                         </label>
                         <button
@@ -350,7 +358,7 @@ export default function FocusPage() {
                       </div>
 
                       <div>
-                        <label className="mb-1.5 block text-xs font-medium text-zinc-300">
+                        <label className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
                           Focus Quality (1–5)
                         </label>
                         <div className="flex gap-1.5">
@@ -361,8 +369,8 @@ export default function FocusPage() {
                               onClick={() => setQualityRating(q)}
                               className={`h-8 flex-1 rounded-lg border text-xs font-semibold transition ${
                                 qualityRating === q
-                                  ? "border-white/25 bg-white text-[#07090E]"
-                                  : "border-white/[0.1] bg-white/[0.04] text-zinc-400"
+                                  ? "border-slate-900 bg-slate-900 text-white dark:border-white/25 dark:bg-white dark:text-slate-900"
+                                  : "border-slate-900/10 bg-white/60 text-slate-600 dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-slate-400"
                               }`}
                             >
                               {q}
@@ -414,15 +422,15 @@ export default function FocusPage() {
                     className="space-y-4"
                   >
                     <div className="flex items-center gap-2">
-                      <Timer className="h-4 w-4 text-sky-400" />
-                      <h3 className="text-sm font-semibold text-white">
+                      <Timer className="h-4 w-4 text-sky-600 dark:text-sky-400" />
+                      <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
                         Start a Deep-Work Session
                       </h3>
                     </div>
 
                     {pendingTasks.length > 0 && (
                       <div>
-                        <label className="mb-1.5 block text-xs font-medium text-zinc-300">
+                        <label className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
                           Link Pending Task (optional)
                         </label>
                         <select
@@ -441,7 +449,7 @@ export default function FocusPage() {
                     )}
 
                     <div>
-                      <label className="mb-1.5 block text-xs font-medium text-zinc-300">
+                      <label className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
                         Subject
                       </label>
                       <input
@@ -456,7 +464,7 @@ export default function FocusPage() {
 
                     <div className="grid gap-4 sm:grid-cols-2">
                       <div>
-                        <label className="mb-1.5 block text-xs font-medium text-zinc-300">
+                        <label className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
                           Life Domain
                         </label>
                         <select
@@ -475,7 +483,7 @@ export default function FocusPage() {
                       </div>
 
                       <div>
-                        <label className="mb-1.5 block text-xs font-medium text-zinc-300">
+                        <label className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
                           Duration (minutes)
                         </label>
                         <div className="flex flex-wrap items-center gap-1.5">
@@ -488,15 +496,15 @@ export default function FocusPage() {
                                 onClick={() => setPlannedMins(m)}
                                 className={`relative rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
                                   active
-                                    ? "border-transparent text-[#07090E]"
-                                    : "border-white/[0.1] bg-white/[0.04] text-zinc-300"
+                                    ? "border-transparent text-white dark:text-slate-900"
+                                    : "border-slate-900/10 bg-white/60 text-slate-700 dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-slate-300"
                                 }`}
                               >
                                 {active && (
                                   <motion.span
                                     layoutId="focus-preset"
                                     transition={SPRING_SNAPPY}
-                                    className="absolute inset-0 rounded-lg bg-white"
+                                    className="absolute inset-0 rounded-lg bg-slate-900 dark:bg-white"
                                   />
                                 )}
                                 <span className="relative z-10">{m}m</span>
@@ -535,51 +543,50 @@ export default function FocusPage() {
         {activeTab === "history" && (
           <div className="grid gap-6 lg:grid-cols-2">
             <MotionCard index={0} className="p-6">
-              <h3 className="mb-2 text-sm font-semibold text-white">
+              <h3 className="mb-2 text-sm font-semibold text-slate-900 dark:text-white">
                 7-Day Focus Volume
               </h3>
               <WeeklyFocusChart sessions={sessions} />
             </MotionCard>
 
             <MotionCard index={1} className="p-6">
-              <h3 className="text-sm font-semibold text-white">
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
                 Recent Focus Sessions
               </h3>
               <div className="mt-4 space-y-2.5">
                 {loading ? (
-                  <p className="text-xs text-zinc-400">Loading sessions...</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    Loading sessions...
+                  </p>
                 ) : sessions.length === 0 ? (
-                  <p className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4 text-xs text-zinc-400">
+                  <p className="life-subcard rounded-xl p-4 text-xs text-slate-500 dark:text-slate-400">
                     No focus sessions recorded yet.
                   </p>
                 ) : (
                   sessions.slice(0, 10).map((s) => (
-                    <div
-                      key={s.id}
-                      className="rounded-xl border border-white/[0.07] bg-white/[0.03] p-3"
-                    >
+                    <div key={s.id} className="life-subcard rounded-xl p-3">
                       <div className="flex items-start justify-between gap-2">
-                        <p className="truncate text-xs font-semibold text-white">
+                        <p className="truncate text-xs font-semibold text-slate-900 dark:text-white">
                           {s.subject}
                         </p>
                         {s.status === "abandoned" ? (
-                          <XCircle className="h-3.5 w-3.5 shrink-0 text-amber-400" />
+                          <XCircle className="h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
                         ) : s.status === "completed" ? (
-                          <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                          <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
                         ) : null}
                       </div>
                       <div className="mt-1.5 flex flex-wrap items-center gap-2">
                         <DomainBadge domain={s.life_domain} />
-                        <span className="text-[11px] text-zinc-400">
+                        <span className="text-[11px] text-slate-500 dark:text-slate-400">
                           {s.actual_mins ?? s.planned_mins}m
                         </span>
                         {s.interruptions_count > 0 && (
-                          <span className="text-[11px] text-amber-300">
+                          <span className="text-[11px] text-amber-700 dark:text-amber-300">
                             {s.interruptions_count} int.
                           </span>
                         )}
                         {s.quality_rating && (
-                          <span className="text-[11px] text-zinc-400">
+                          <span className="text-[11px] text-slate-500 dark:text-slate-400">
                             Q:{s.quality_rating}/5
                           </span>
                         )}

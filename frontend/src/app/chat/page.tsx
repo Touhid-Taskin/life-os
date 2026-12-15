@@ -240,20 +240,22 @@ export default function ChatPage() {
   const threadListContent = (
     <>
       <div className="mb-3 flex items-center justify-between px-1">
-        <h3 className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+        <h3 className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
           Conversations
         </h3>
         {openPendingCount > 0 && (
-          <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-[10px] font-semibold text-amber-300">
+          <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">
             {openPendingCount} pending
           </span>
         )}
       </div>
 
       {loadingThreads ? (
-        <p className="px-2 text-xs text-zinc-400">Loading threads...</p>
+        <p className="px-2 text-xs text-slate-500 dark:text-slate-400">
+          Loading threads...
+        </p>
       ) : threads.length === 0 ? (
-        <p className="px-2 text-xs text-zinc-400">
+        <p className="px-2 text-xs text-slate-500 dark:text-slate-400">
           No conversations yet. Send a message to start.
         </p>
       ) : (
@@ -270,8 +272,8 @@ export default function ChatPage() {
                 }}
                 className={`w-full truncate rounded-xl px-3 py-2 text-left text-xs font-medium transition ${
                   active
-                    ? "border border-white/15 bg-white/[0.10] text-white"
-                    : "text-zinc-400 hover:bg-white/[0.05] hover:text-zinc-100"
+                    ? "border border-slate-900/10 bg-white text-slate-900 shadow-xs dark:border-white/15 dark:bg-white/[0.10] dark:text-white"
+                    : "text-slate-600 hover:bg-slate-900/[0.05] hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/[0.05] dark:hover:text-slate-100"
                 }`}
               >
                 {thread.title}
@@ -323,8 +325,8 @@ export default function ChatPage() {
         <div className="life-card flex min-w-0 flex-col lg:h-[calc(100vh-12rem)]">
           {/* Pending Approvals Banner */}
           {pendingActions.length > 0 && (
-            <div className="space-y-2.5 border-b border-white/[0.07] bg-white/[0.02] p-4">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+            <div className="space-y-2.5 border-b border-slate-900/[0.07] bg-slate-900/[0.02] p-4 dark:border-white/[0.07] dark:bg-white/[0.02]">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Approval Requests
               </p>
               {pendingActions.slice(0, 4).map((action) => (
@@ -347,13 +349,13 @@ export default function ChatPage() {
                 transition={{ duration: 0.3 }}
                 className="mx-auto max-w-xl py-8 text-center"
               >
-                <div className="mx-auto mb-3 inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-indigo-500/15 text-indigo-300 ring-1 ring-indigo-400/25">
+                <div className="mx-auto mb-3 inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 ring-1 ring-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:ring-indigo-400/25">
                   <Sparkles className="h-5 w-5" />
                 </div>
-                <h3 className="text-base font-semibold text-white">
+                <h3 className="text-base font-semibold text-slate-900 dark:text-white">
                   How can LIFE OS help right now?
                 </h3>
-                <p className="mt-1 text-xs text-zinc-400">
+                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                   I inspect your real goals, pending tasks, and profile
                   capacity—and always ask before approving schedules or
                   modifying major records.
@@ -365,7 +367,7 @@ export default function ChatPage() {
                       key={prompt}
                       type="button"
                       onClick={() => void handleSendPrompt(prompt)}
-                      className="rounded-xl border border-white/[0.08] bg-white/[0.03] px-3.5 py-2.5 text-left text-xs font-medium text-zinc-200 transition hover:border-indigo-400/35 hover:bg-indigo-500/10"
+                      className="life-subcard rounded-xl px-3.5 py-2.5 text-left text-xs font-medium text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50/70 dark:text-slate-200 dark:hover:border-indigo-400/35 dark:hover:bg-indigo-500/10"
                     >
                       {prompt}
                     </button>
@@ -387,17 +389,17 @@ export default function ChatPage() {
                       <div
                         className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${
                           isUser
-                            ? "bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-[0_6px_24px_-8px_rgba(99,102,241,0.5)]"
-                            : "border border-white/[0.08] bg-white/[0.04] text-zinc-100"
+                            ? "bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-[0_6px_24px_-8px_rgba(99,102,241,0.45)]"
+                            : "life-subcard text-slate-800 dark:text-slate-100"
                         }`}
                       >
                         <p className="whitespace-pre-wrap">{msg.content}</p>
                         {!isUser && msg.tool_calls.length > 0 && (
-                          <div className="mt-2.5 flex flex-wrap gap-1.5 border-t border-white/[0.08] pt-2">
+                          <div className="mt-2.5 flex flex-wrap gap-1.5 border-t border-slate-900/[0.08] pt-2 dark:border-white/[0.08]">
                             {msg.tool_calls.map((tc, idx) => (
                               <span
                                 key={`${tc.tool_name}-${idx}`}
-                                className="inline-flex items-center gap-1 rounded-full border border-indigo-400/20 bg-indigo-500/10 px-2 py-0.5 text-[10px] font-medium text-indigo-200"
+                                className="inline-flex items-center gap-1 rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[10px] font-medium text-indigo-700 dark:border-indigo-400/20 dark:bg-indigo-500/10 dark:text-indigo-200"
                               >
                                 <Wrench className="h-2.5 w-2.5" />
                                 {tc.tool_name}
@@ -428,9 +430,9 @@ export default function ChatPage() {
                     animate={{ opacity: 1, y: 0 }}
                     className="flex justify-start"
                   >
-                    <div className="max-w-[85%] rounded-2xl border border-white/[0.08] bg-white/[0.04] px-4 py-3 text-xs text-zinc-300">
-                      <div className="flex items-center gap-2 font-medium text-white">
-                        <Loader2 className="h-3.5 w-3.5 animate-spin text-indigo-400" />
+                    <div className="life-subcard max-w-[85%] rounded-2xl px-4 py-3 text-xs text-slate-700 dark:text-slate-300">
+                      <div className="flex items-center gap-2 font-medium text-slate-900 dark:text-white">
+                        <Loader2 className="h-3.5 w-3.5 animate-spin text-indigo-600 dark:text-indigo-400" />
                         Thinking &amp; running tools...
                       </div>
                       {liveTools.length > 0 && (
@@ -443,13 +445,13 @@ export default function ChatPage() {
                               className="flex items-center gap-1.5 text-[11px]"
                             >
                               {t.status === "running" ? (
-                                <Loader2 className="h-3 w-3 animate-spin text-amber-400" />
+                                <Loader2 className="h-3 w-3 animate-spin text-amber-600 dark:text-amber-400" />
                               ) : (
-                                <CheckCircle2 className="h-3 w-3 text-emerald-400" />
+                                <CheckCircle2 className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
                               )}
                               <span>
                                 {t.status === "running" ? "Running" : "Done"}{" "}
-                                <code className="font-mono text-indigo-300">
+                                <code className="font-mono text-indigo-700 dark:text-indigo-300">
                                   {t.tool_name}
                                 </code>
                               </span>
@@ -466,7 +468,7 @@ export default function ChatPage() {
           </div>
 
           {error && (
-            <div className="mx-4 mb-2 rounded-xl border border-amber-400/30 bg-amber-500/10 px-3.5 py-2 text-xs text-amber-200">
+            <div className="mx-4 mb-2 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2 text-xs text-amber-800 dark:border-amber-400/30 dark:bg-amber-500/10 dark:text-amber-200">
               {error}
             </div>
           )}
@@ -474,7 +476,7 @@ export default function ChatPage() {
           {/* Composer */}
           <form
             onSubmit={handleFormSubmit}
-            className="border-t border-white/[0.07] p-4"
+            className="border-t border-slate-900/[0.07] p-4 dark:border-white/[0.07]"
           >
             <div className="flex flex-col gap-2.5 sm:flex-row sm:items-end">
               <textarea
@@ -492,8 +494,8 @@ export default function ChatPage() {
                   onClick={() => setUseProModel((prev) => !prev)}
                   className={`rounded-lg border px-2.5 py-1 text-[11px] font-medium transition ${
                     useProModel
-                      ? "border-indigo-400/40 bg-indigo-500/20 text-indigo-200"
-                      : "border-white/[0.1] bg-white/[0.04] text-zinc-400 hover:text-zinc-200"
+                      ? "border-indigo-200 bg-indigo-50 text-indigo-700 dark:border-indigo-400/40 dark:bg-indigo-500/20 dark:text-indigo-200"
+                      : "border-slate-900/10 bg-white/60 text-slate-600 hover:text-slate-900 dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-slate-400 dark:hover:text-slate-200"
                   }`}
                   title="Switch between Gemini Flash (fast) and Gemini Pro (deep reasoning)"
                 >

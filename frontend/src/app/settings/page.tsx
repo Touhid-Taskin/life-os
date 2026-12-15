@@ -113,22 +113,22 @@ export default function SettingsPage() {
           <div className="mx-auto max-w-3xl">
             <MotionCard index={0} hover={false} className="p-6">
               <form onSubmit={handleSave}>
-                <h3 className="text-sm font-semibold text-white">
+                <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
                   Profile &amp; Schedule Preferences
                 </h3>
-                <p className="mt-1 text-xs text-zinc-400">
+                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                   LIFE OS uses these anchors to avoid overloading your daily plan
                   and to schedule briefings in your local timezone.
                 </p>
 
                 {loading ? (
-                  <p className="mt-6 text-xs text-zinc-400">
+                  <p className="mt-6 text-xs text-slate-500 dark:text-slate-400">
                     Loading settings...
                   </p>
                 ) : (
                   <div className="mt-5 grid gap-4 sm:grid-cols-2">
                     <div>
-                      <label className="mb-1.5 block text-xs font-medium text-zinc-300">
+                      <label className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
                         Display Name
                       </label>
                       <input
@@ -140,7 +140,7 @@ export default function SettingsPage() {
                     </div>
 
                     <div>
-                      <label className="mb-1.5 block text-xs font-medium text-zinc-300">
+                      <label className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
                         IANA Timezone
                       </label>
                       <input
@@ -154,7 +154,7 @@ export default function SettingsPage() {
                     </div>
 
                     <div>
-                      <label className="mb-1.5 block text-xs font-medium text-zinc-300">
+                      <label className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
                         Wake Time
                       </label>
                       <input
@@ -166,7 +166,7 @@ export default function SettingsPage() {
                     </div>
 
                     <div>
-                      <label className="mb-1.5 block text-xs font-medium text-zinc-300">
+                      <label className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
                         Sleep Time
                       </label>
                       <input
@@ -178,7 +178,7 @@ export default function SettingsPage() {
                     </div>
 
                     <div>
-                      <label className="mb-1.5 block text-xs font-medium text-zinc-300">
+                      <label className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
                         Daily Focus Target (minutes)
                       </label>
                       <input
@@ -192,7 +192,7 @@ export default function SettingsPage() {
                     </div>
 
                     <div>
-                      <label className="mb-1.5 block text-xs font-medium text-zinc-300">
+                      <label className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
                         Weekly Review Day
                       </label>
                       <select
@@ -209,7 +209,7 @@ export default function SettingsPage() {
                     </div>
 
                     <div>
-                      <label className="mb-1.5 block text-xs font-medium text-zinc-300">
+                      <label className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
                         Morning Briefing Time
                       </label>
                       <input
@@ -221,7 +221,7 @@ export default function SettingsPage() {
                     </div>
 
                     <div>
-                      <label className="mb-1.5 block text-xs font-medium text-zinc-300">
+                      <label className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
                         Evening Reflection Time
                       </label>
                       <input
@@ -235,13 +235,13 @@ export default function SettingsPage() {
                 )}
 
                 {error && (
-                  <div className="mt-4 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-200">
+                  <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200">
                     {error}
                   </div>
                 )}
 
                 {savedMsg && (
-                  <div className="mt-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-200">
+                  <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200">
                     {savedMsg}
                   </div>
                 )}
