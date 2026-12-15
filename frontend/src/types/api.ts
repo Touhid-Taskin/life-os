@@ -1,0 +1,232 @@
+export type LifeDomain =
+  | "academics"
+  | "learning_career"
+  | "physical_health"
+  | "personal_dev"
+  | "spiritual"
+  | "productivity";
+
+export type GoalHorizon = "long_term" | "quarterly" | "monthly";
+export type GoalStatus = "active" | "paused" | "completed" | "archived";
+
+export type ProjectType = "course" | "engineering" | "research_paper" | "personal";
+export type ProjectStatus = "active" | "paused" | "completed" | "archived";
+
+export type TaskStatus = "todo" | "in_progress" | "done" | "cancelled";
+
+export const LIFE_DOMAINS: LifeDomain[] = [
+  "academics",
+  "learning_career",
+  "physical_health",
+  "personal_dev",
+  "spiritual",
+  "productivity",
+];
+
+export const LIFE_DOMAIN_META: Record<
+  LifeDomain,
+  { label: string; badgeClass: string; dotClass: string }
+> = {
+  academics: {
+    label: "Academics",
+    badgeClass: "bg-stone-100 text-stone-700 border-stone-200",
+    dotClass: "bg-stone-500",
+  },
+  learning_career: {
+    label: "Learning & Career",
+    badgeClass: "bg-amber-50 text-amber-800 border-amber-200/80",
+    dotClass: "bg-amber-600",
+  },
+  physical_health: {
+    label: "Physical Health",
+    badgeClass: "bg-emerald-50 text-emerald-800 border-emerald-200/80",
+    dotClass: "bg-emerald-600",
+  },
+  personal_dev: {
+    label: "Personal Dev",
+    badgeClass: "bg-sky-50 text-sky-800 border-sky-200/80",
+    dotClass: "bg-sky-600",
+  },
+  spiritual: {
+    label: "Spiritual",
+    badgeClass: "bg-violet-50 text-violet-800 border-violet-200/80",
+    dotClass: "bg-violet-600",
+  },
+  productivity: {
+    label: "Productivity",
+    badgeClass: "bg-zinc-100 text-zinc-700 border-zinc-200",
+    dotClass: "bg-zinc-600",
+  },
+};
+
+export interface Profile {
+  id: string;
+  display_name: string | null;
+  timezone: string;
+  wake_time: string | null;
+  sleep_time: string | null;
+  daily_focus_target_mins: number;
+  morning_briefing_time: string;
+  evening_reflection_time: string;
+  weekly_review_day: number;
+  preferences: Record<string, unknown>;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ProfileUpdate {
+  display_name?: string | null;
+  timezone?: string;
+  wake_time?: string | null;
+  sleep_time?: string | null;
+  daily_focus_target_mins?: number;
+  morning_briefing_time?: string;
+  evening_reflection_time?: string;
+  weekly_review_day?: number;
+  preferences?: Record<string, unknown>;
+}
+
+export interface Goal {
+  id: string;
+  user_id: string;
+  life_domain: LifeDomain;
+  title: string;
+  description: string | null;
+  horizon: GoalHorizon;
+  status: GoalStatus;
+  priority: number;
+  target_date: string | null;
+  progress_pct: number;
+  metadata: Record<string, unknown>;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface GoalCreate {
+  life_domain: LifeDomain;
+  title: string;
+  description?: string | null;
+  horizon?: GoalHorizon;
+  status?: GoalStatus;
+  priority?: number;
+  target_date?: string | null;
+  progress_pct?: number;
+}
+
+export interface GoalUpdate {
+  life_domain?: LifeDomain;
+  title?: string;
+  description?: string | null;
+  horizon?: GoalHorizon;
+  status?: GoalStatus;
+  priority?: number;
+  target_date?: string | null;
+  progress_pct?: number;
+}
+
+export interface Project {
+  id: string;
+  user_id: string;
+  goal_id: string | null;
+  life_domain: LifeDomain;
+  title: string;
+  description: string | null;
+  project_type: ProjectType;
+  status: ProjectStatus;
+  deadline: string | null;
+  metadata: Record<string, unknown>;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ProjectCreate {
+  goal_id?: string | null;
+  life_domain: LifeDomain;
+  title: string;
+  description?: string | null;
+  project_type?: ProjectType;
+  status?: ProjectStatus;
+  deadline?: string | null;
+}
+
+export interface ProjectUpdate {
+  goal_id?: string | null;
+  life_domain?: LifeDomain;
+  title?: string;
+  description?: string | null;
+  project_type?: ProjectType;
+  status?: ProjectStatus;
+  deadline?: string | null;
+}
+
+export interface Task {
+  id: string;
+  user_id: string;
+  goal_id: string | null;
+  project_id: string | null;
+  life_domain: LifeDomain;
+  title: string;
+  description: string | null;
+  status: TaskStatus;
+  priority: number;
+  estimated_mins: number | null;
+  due_at: string | null;
+  completed_at: string | null;
+  postpone_count: number;
+  metadata: Record<string, unknown>;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface TaskCreate {
+  goal_id?: string | null;
+  project_id?: string | null;
+  life_domain: LifeDomain;
+  title: string;
+  description?: string | null;
+  status?: TaskStatus;
+  priority?: number;
+  estimated_mins?: number | null;
+  due_at?: string | null;
+}
+
+export interface TaskUpdate {
+  goal_id?: string | null;
+  project_id?: string | null;
+  life_domain?: LifeDomain;
+  title?: string;
+  description?: string | null;
+  status?: TaskStatus;
+  priority?: number;
+  estimated_mins?: number | null;
+  due_at?: string | null;
+}
+
+export interface TaskCounts {
+  todo: number;
+  in_progress: number;
+  done: number;
+  total: number;
+  completion_pct: number;
+}
+
+export interface DashboardSummary {
+  todays_priorities: Task[];
+  upcoming_deadlines: Task[];
+  active_goals: Goal[];
+  task_counts: TaskCounts;
+  active_focus_session: {
+    id: string;
+    subject: string;
+    life_domain: LifeDomain;
+    planned_mins: number;
+    started_at: string;
+  } | null;
+  latest_briefing: {
+    id: string;
+    briefing_type: "morning" | "evening" | "weekly";
+    briefing_date: string;
+    title: string;
+    content_markdown: string;
+  } | null;
+}

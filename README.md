@@ -39,7 +39,7 @@ life-os/
 
 ## Setup (Local Development)
 
-1. Apply `supabase/migrations/0001_initial_schema.sql` to your Supabase project.
+1. Apply `supabase/migrations/0001_initial_schema.sql` and `0002_supabase_grants.sql` to your Supabase project.
 2. Copy `backend/.env.example` to `backend/.env` and fill in your Supabase and Gemini keys.
 3. Copy `frontend/.env.local.example` to `frontend/.env.local` and fill in your public Supabase URL, anon key, and backend API URL.
 
@@ -58,4 +58,20 @@ Run backend tests:
 ```powershell
 cd backend
 .\.venv\Scripts\python.exe -m pytest -v
+```
+
+### Frontend (Next.js)
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Typecheck and build:
+
+```powershell
+cd frontend
+npm run typecheck
+npm run build
 ```
