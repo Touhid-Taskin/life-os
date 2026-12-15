@@ -23,7 +23,10 @@ import {
 } from "lucide-react";
 
 import { useAuth } from "@/components/AuthProvider";
+import { LifeOSMark } from "@/components/LifeOSMark";
 import { ThemeToggleButton } from "@/components/ThemeProvider";
+
+export { LifeOSMark } from "@/components/LifeOSMark";
 import {
   CommandPalette,
   SPRING_SMOOTH,
@@ -79,28 +82,6 @@ interface AppShellProps {
   children: ReactNode;
 }
 
-export function LifeOSMark() {
-  return (
-    <span className="life-pulse-glow inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white ring-1 ring-white/25">
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        className="h-4 w-4"
-        aria-hidden="true"
-      >
-        <circle cx="12" cy="12" r="7.5" stroke="currentColor" strokeWidth="1.75" />
-        <path
-          d="M12 7.5V12L15 14"
-          stroke="currentColor"
-          strokeWidth="1.75"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-    </span>
-  );
-}
-
 export function AppShell({ title, subtitle, action, children }: AppShellProps) {
   const pathname = usePathname();
   const { user, loading, signOut } = useAuth();
@@ -122,7 +103,7 @@ export function AppShell({ title, subtitle, action, children }: AppShellProps) {
     return (
       <div className="flex min-h-screen items-center justify-center text-sm text-slate-600 dark:text-slate-300">
         <div className="flex items-center gap-3">
-          <LifeOSMark />
+          <LifeOSMark size="md" />
           <span className="font-medium tracking-tight text-slate-800 dark:text-slate-100">
             Initializing LIFE OS...
           </span>
@@ -144,7 +125,7 @@ export function AppShell({ title, subtitle, action, children }: AppShellProps) {
             onClick={() => setMobileOpen(false)}
             className="flex items-center gap-2.5"
           >
-            <LifeOSMark />
+            <LifeOSMark size="md" />
             <div>
               <h1 className="text-[15px] font-semibold leading-tight tracking-tight text-slate-900 dark:text-white">
                 LIFE OS

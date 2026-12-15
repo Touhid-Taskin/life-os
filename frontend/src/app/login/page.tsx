@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { motion } from "framer-motion";
 
-import { LifeOSMark } from "@/components/AppShell";
+import { LifeOSMark } from "@/components/LifeOSMark";
 import { ThemeToggleButton } from "@/components/ThemeProvider";
 import { SPRING_SMOOTH, SPRING_SNAPPY } from "@/components/motion/LifeMotion";
 import { getSupabaseBrowserClient } from "@/lib/supabase";
@@ -79,7 +79,7 @@ export default function LoginPage() {
         className="life-card relative z-10 w-full max-w-md rounded-3xl p-8"
       >
         <div className="mb-6 flex items-center gap-3">
-          <LifeOSMark />
+          <LifeOSMark size="lg" />
           <div>
             <p className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-indigo-600 dark:text-indigo-300">
               Personal AI Life System
