@@ -111,6 +111,14 @@ class MemoryStatus(str, Enum):
     ARCHIVED = "archived"
 
 
+class BriefingType(str, Enum):
+    """Scheduled automated workflow briefing category."""
+
+    MORNING = "morning"
+    EVENING = "evening"
+    WEEKLY = "weekly"
+
+
 class HealthResponse(BaseModel):
     """Non-sensitive service readiness response."""
 

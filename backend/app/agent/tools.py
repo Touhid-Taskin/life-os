@@ -10,6 +10,7 @@ from postgrest.exceptions import APIError
 from supabase import Client
 
 from app.agent.approval import ALLOWLISTED_DELETE_TABLES, create_pending_action
+from app.analytics.engine import compute_activity_history, compute_weekly_analytics
 from app.schemas.agent import PendingActionResponse
 from app.schemas.common import (
     FocusStatus,
@@ -39,6 +40,8 @@ TOOL_TIERS: dict[str, ToolTier] = {
     "get_active_goals": ToolTier.TIER_1_READ,
     "get_pending_tasks": ToolTier.TIER_1_READ,
     "get_daily_plan": ToolTier.TIER_1_READ,
+    "get_activity_history": ToolTier.TIER_1_READ,
+    "analyze_weekly_progress": ToolTier.TIER_1_READ,
     "create_task": ToolTier.TIER_2_SAFE_WRITE,
     "update_task": ToolTier.TIER_2_SAFE_WRITE,
     "generate_daily_plan": ToolTier.TIER_2_SAFE_WRITE,
@@ -466,6 +469,26 @@ GEMINI_TOOL_DECLARATIONS: list[types.FunctionDeclaration] = [
         ),
     ),
     types.FunctionDeclaration(
+        name="get_activity_history",
+        description="Retrieve deterministic activity counts and recent events across tasks, focus, habits, and reflections.",
+        parameters=types.Schema(
+            type=types.Type.OBJECT,
+            properties={
+                "days": _prop(types.Type.INTEGER, "Lookback window in days (1-90, default 14)"),
+            },
+        ),
+    ),
+    types.FunctionDeclaration(
+        name="analyze_weekly_progress",
+        description="Compute deterministic weekly behavioral metrics separating observed facts from tentative hypotheses and 7-day experiments.",
+        parameters=types.Schema(
+            type=types.Type.OBJECT,
+            properties={
+                "days": _prop(types.Type.INTEGER, "Analysis window in days (default 7)"),
+            },
+        ),
+    ),
+    types.FunctionDeclaration(
         name="create_task",
         description="Create a new concrete task for the user.",
         parameters=types.Schema(
@@ -702,6 +725,12 @@ class ToolExecutor:
                 return tool_get_pending_tasks(self._db, self._user_id, args.get("life_domain")), None
             if tool_name == "get_daily_plan":
                 return tool_get_daily_plan(self._db, self._user_id, args.get("plan_date")), None
+            if tool_name == "get_activity_history":
+                days = max(1, min(90, int(args.get("days") or 14)))
+                return compute_activity_history(self._db, self._user_id, days=days).model_dump(mode="json"), None
+            if tool_name == "analyze_weekly_progress":
+                days = max(3, min(30, int(args.get("days") or 7)))
+                return compute_weekly_analytics(self._db, self._user_id, days=days).model_dump(mode="json"), None
             if tool_name == "create_task":
                 return tool_create_task(self._db, self._user_id, args), None
             if tool_name == "update_task":

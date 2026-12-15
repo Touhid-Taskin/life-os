@@ -63,9 +63,16 @@ Current Stage: **Phase 4 — Learning Roadmap, Behavioural Analytics Engine & Au
   - Upgraded **Settings & Memory** (`/settings` + `src/components/MemoryInspector.tsx`) with live confirm/edit/archive/delete memory controls
   - Verified `npm run typecheck` (0 errors), `npm run build` (14/14 routes), and backend `pytest -v` (28 passed)
 
+- [x] **Phase 4, Step 1 — Behavioural Analytics Engine, Learning Roadmap, Briefings API & APScheduler Workflows**
+  - Built deterministic Python engine (`app/analytics/engine.py`) separating observed facts from hypotheses & 7-day experiments
+  - Added `/api/v1/analytics/weekly`, `/activity`, `/learning-roadmap`, and `/api/v1/briefings` (`list`, `trigger/{type}`, `read`)
+  - Registered `get_activity_history` and `analyze_weekly_progress` in `ToolExecutor` (18 total Gemini tools)
+  - Implemented timezone-aware idempotent APScheduler runner (`app/scheduler/runner.py`, `workflows.py`) wired into FastAPI `lifespan`
+  - Verified with `pytest -v` (**33 passed**)
+
 ## Up Next
 
-- [ ] **Phase 4 — Learning Roadmap, Behavioural Analytics Engine (Facts vs. Hypotheses + Experiments), Weekly Analytics & APScheduler Workflows**
+- [ ] **Phase 4, Step 2 — Frontend Learning Roadmap (`/roadmap`) & Weekly Analytics + Briefings Inbox (`/analytics`)**
 
 ## Later Phases
 

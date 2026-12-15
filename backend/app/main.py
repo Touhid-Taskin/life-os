@@ -1,10 +1,14 @@
 """FastAPI application factory for LIFE OS."""
 
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routes import (
     actions,
+    analytics,
     chat,
     dashboard,
     focus,
@@ -19,16 +23,27 @@ from app.api.routes import (
     tasks,
 )
 from app.core.config import get_settings
+from app.scheduler.runner import LifeOSScheduler
 
 
 def create_app() -> FastAPI:
     """Create and configure the FastAPI application instance."""
     settings = get_settings()
+    scheduler = LifeOSScheduler(settings)
+
+    @asynccontextmanager
+    async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+        scheduler.start()
+        try:
+            yield
+        finally:
+            scheduler.shutdown()
 
     application = FastAPI(
         title="LIFE OS API",
-        version="0.3.0",
+        version="0.4.0",
         description="Personal AI life-management backend powered by FastAPI, Supabase, and Gemini.",
+        lifespan=lifespan,
     )
 
     application.add_middleware(
@@ -52,6 +67,7 @@ def create_app() -> FastAPI:
     application.include_router(habits.router, prefix="/api/v1")
     application.include_router(reflections.router, prefix="/api/v1")
     application.include_router(memories.router, prefix="/api/v1")
+    application.include_router(analytics.router, prefix="/api/v1")
 
     return application
 
