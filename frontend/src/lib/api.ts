@@ -1,15 +1,22 @@
 import { getSupabaseBrowserClient } from "@/lib/supabase";
 import type {
+  AgentChatResponse,
+  ChatMessage,
+  ChatThread,
+  DailyPlan,
+  DailyPlanUpsert,
   DashboardSummary,
   Goal,
   GoalCreate,
   GoalUpdate,
   LifeDomain,
+  PendingAction,
   Profile,
   ProfileUpdate,
   Project,
   ProjectCreate,
   ProjectUpdate,
+  StreamChatCallbacks,
   Task,
   TaskCreate,
   TaskStatus,
@@ -161,3 +168,173 @@ export const postponeTask = (
   });
 export const deleteTask = (taskId: string): Promise<void> =>
   apiFetch<void>(`/api/v1/tasks/${taskId}`, { method: "DELETE" });
+
+// Daily Plans
+export const getTodaysPlan = (): Promise<DailyPlan | null> =>
+  apiFetch<DailyPlan | null>("/api/v1/plans/today");
+
+export const getPlanByDate = async (
+  planDate: string
+): Promise<DailyPlan | null> => {
+  try {
+    return await apiFetch<DailyPlan>(`/api/v1/plans/${planDate}`);
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 404) {
+      return null;
+    }
+    throw err;
+  }
+};
+
+export const upsertPlan = (
+  planDate: string,
+  payload: DailyPlanUpsert
+): Promise<DailyPlan> =>
+  apiFetch<DailyPlan>(`/api/v1/plans/${planDate}`, {
+    method: "PUT",
+    body: JSON.stringify(payload),
+  });
+
+export const approvePlan = (planDate: string): Promise<DailyPlan> =>
+  apiFetch<DailyPlan>(`/api/v1/plans/${planDate}/approve`, {
+    method: "POST",
+  });
+
+// AI Chat & HITL Pending Actions
+export const listChatThreads = (): Promise<ChatThread[]> =>
+  apiFetch<ChatThread[]>("/api/v1/chat/threads");
+
+export const createChatThread = (title = "New Conversation"): Promise<ChatThread> =>
+  apiFetch<ChatThread>("/api/v1/chat/threads", {
+    method: "POST",
+    body: JSON.stringify({ title }),
+  });
+
+export const listChatMessages = (threadId: string): Promise<ChatMessage[]> =>
+  apiFetch<ChatMessage[]>(`/api/v1/chat/threads/${threadId}/messages`);
+
+export const sendChatMessage = (
+  threadId: string,
+  content: string,
+  useProModel = false
+): Promise<AgentChatResponse> =>
+  apiFetch<AgentChatResponse>(`/api/v1/chat/threads/${threadId}/messages`, {
+    method: "POST",
+    body: JSON.stringify({ content, use_pro_model: useProModel }),
+  });
+
+export async function streamChatMessage(
+  threadId: string,
+  content: string,
+  useProModel: boolean,
+  callbacks: StreamChatCallbacks
+): Promise<void> {
+  const supabase = getSupabaseBrowserClient();
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+
+  if (!session?.access_token) {
+    throw new ApiError(401, "Your session has expired. Please sign in again.");
+  }
+
+  let response: Response;
+  try {
+    response = await fetch(
+      `${API_BASE_URL}/api/v1/chat/threads/${threadId}/stream`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${session.access_token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ content, use_pro_model: useProModel }),
+      }
+    );
+  } catch {
+    throw new ApiError(
+      0,
+      `Cannot reach FastAPI backend at ${API_BASE_URL}. Make sure uvicorn is running.`
+    );
+  }
+
+  if (!response.ok || !response.body) {
+    const text = await response.text();
+    throw new ApiError(response.status, text || `Stream failed (${response.status})`);
+  }
+
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+
+  const dispatchFrame = (rawFrame: string) => {
+    const lines = rawFrame.split("\n");
+    let eventName = "message";
+    const dataLines: string[] = [];
+
+    for (const line of lines) {
+      if (line.startsWith("event:")) {
+        eventName = line.slice(6).trim();
+      } else if (line.startsWith("data:")) {
+        dataLines.push(line.slice(5).trim());
+      }
+    }
+
+    if (dataLines.length === 0) return;
+    const payload = JSON.parse(dataLines.join("\n")) as Record<string, unknown>;
+
+    if (eventName === "tool_start") {
+      callbacks.onToolStart?.(
+        payload as { tool_name: string; arguments: Record<string, unknown> }
+      );
+    } else if (eventName === "tool_result") {
+      callbacks.onToolResult?.(
+        payload as {
+          tool_name: string;
+          status: string;
+          pending_action_id?: string | null;
+        }
+      );
+    } else if (eventName === "pending_action") {
+      callbacks.onPendingAction?.(payload as unknown as PendingAction);
+    } else if (eventName === "message") {
+      callbacks.onMessage?.(payload as unknown as AgentChatResponse);
+    } else if (eventName === "done") {
+      callbacks.onDone?.();
+    } else if (eventName === "error") {
+      callbacks.onError?.(
+        String(payload.detail ?? "Streaming agent turn failed.")
+      );
+    }
+  };
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true }).replace(/\r\n/g, "\n");
+
+    let sepIndex = buffer.indexOf("\n\n");
+    while (sepIndex !== -1) {
+      const frame = buffer.slice(0, sepIndex).trim();
+      buffer = buffer.slice(sepIndex + 2);
+      if (frame) dispatchFrame(frame);
+      sepIndex = buffer.indexOf("\n\n");
+    }
+  }
+
+  const trailing = buffer.trim();
+  if (trailing) dispatchFrame(trailing);
+}
+
+export const listPendingActions = (): Promise<PendingAction[]> =>
+  apiFetch<PendingAction[]>("/api/v1/actions/pending");
+
+export const approvePendingAction = (actionId: string): Promise<PendingAction> =>
+  apiFetch<PendingAction>(`/api/v1/actions/${actionId}/approve`, {
+    method: "POST",
+  });
+
+export const rejectPendingAction = (actionId: string): Promise<PendingAction> =>
+  apiFetch<PendingAction>(`/api/v1/actions/${actionId}/reject`, {
+    method: "POST",
+  });

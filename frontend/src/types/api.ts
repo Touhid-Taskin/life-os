@@ -230,3 +230,104 @@ export interface DashboardSummary {
     content_markdown: string;
   } | null;
 }
+
+export type PlanStatus = "draft" | "approved" | "revised";
+export type ActionStatus =
+  | "pending"
+  | "approved"
+  | "rejected"
+  | "executed"
+  | "failed";
+
+export interface PlanBlock {
+  start_time: string;
+  end_time: string;
+  title: string;
+  life_domain: LifeDomain;
+  task_id?: string | null;
+  duration_mins: number;
+  notes?: string | null;
+}
+
+export interface DailyPlan {
+  id: string;
+  user_id: string;
+  plan_date: string;
+  status: PlanStatus;
+  capacity_mins: number | null;
+  blocks: PlanBlock[];
+  ai_rationale: string | null;
+  approved_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface DailyPlanUpsert {
+  blocks: PlanBlock[];
+  capacity_mins?: number | null;
+  ai_rationale?: string | null;
+}
+
+export interface ChatThread {
+  id: string;
+  user_id: string;
+  title: string;
+  archived: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ChatToolCall {
+  tool_name: string;
+  arguments: Record<string, unknown>;
+  status: "ok" | "error";
+}
+
+export interface ChatMessage {
+  id: string;
+  user_id: string;
+  thread_id: string;
+  role: "user" | "assistant" | "system" | "tool";
+  content: string;
+  tool_calls: ChatToolCall[];
+  agent_run_id: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface PendingAction {
+  id: string;
+  user_id: string;
+  agent_run_id: string | null;
+  tool_name: string;
+  arguments: Record<string, unknown>;
+  summary: string;
+  reason: string | null;
+  status: ActionStatus;
+  resolved_at: string | null;
+  execution_result: Record<string, unknown> | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AgentChatResponse {
+  thread_id: string;
+  user_message: ChatMessage;
+  assistant_message: ChatMessage;
+  pending_actions: PendingAction[];
+  tools_called: ChatToolCall[];
+  agent_run_id: string;
+}
+
+export interface StreamChatCallbacks {
+  onToolStart?: (data: { tool_name: string; arguments: Record<string, unknown> }) => void;
+  onToolResult?: (data: {
+    tool_name: string;
+    status: string;
+    pending_action_id?: string | null;
+  }) => void;
+  onPendingAction?: (action: PendingAction) => void;
+  onMessage?: (response: AgentChatResponse) => void;
+  onDone?: () => void;
+  onError?: (detail: string) => void;
+}
