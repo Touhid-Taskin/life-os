@@ -9,12 +9,19 @@ import {
   Code2,
   Compass,
   GraduationCap,
+  ListChecks,
   Plus,
   Trash2,
 } from "lucide-react";
 
 import { AppShell } from "@/components/AppShell";
 import { useAuth } from "@/components/AuthProvider";
+import {
+  LayerStage,
+  LayerTabs,
+  MotionCard,
+  SlideOverDrawer,
+} from "@/components/motion/LifeMotion";
 import {
   createProject,
   createTask,
@@ -29,17 +36,24 @@ import type {
   ProjectType,
 } from "@/types/api";
 
+type RoadmapTab = "tracks" | "tasks";
+type TrackFilter = "all" | "research_paper" | "engineering" | "course";
+type AddKind = "track" | "task";
+
 export default function RoadmapPage() {
   const { user, loading: authLoading } = useAuth();
+  const [activeTab, setActiveTab] = useState<RoadmapTab>("tracks");
+  const [trackFilter, setTrackFilter] = useState<TrackFilter>("all");
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [addKind, setAddKind] = useState<AddKind>("track");
+
   const [roadmap, setRoadmap] = useState<LearningRoadmap | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Quick Add Track (Paper / Engineering / Course)
   const [trackTitle, setTrackTitle] = useState("");
   const [trackType, setTrackType] = useState<ProjectType>("research_paper");
 
-  // Quick Add Learning Task
   const [taskTitle, setTaskTitle] = useState("");
   const [taskPriority, setTaskPriority] = useState(4);
   const [taskMins, setTaskMins] = useState("60");
@@ -76,6 +90,8 @@ export default function RoadmapPage() {
         life_domain: trackType === "course" ? "academics" : "learning_career",
       });
       setTrackTitle("");
+      setDrawerOpen(false);
+      setActiveTab("tracks");
       await loadRoadmap();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not add track.");
@@ -94,6 +110,8 @@ export default function RoadmapPage() {
         estimated_mins: taskMins ? Number(taskMins) : null,
       });
       setTaskTitle("");
+      setDrawerOpen(false);
+      setActiveTab("tasks");
       await loadRoadmap();
     } catch (err) {
       setError(
@@ -102,84 +120,63 @@ export default function RoadmapPage() {
     }
   }
 
-  function renderProjectList(
-    title: string,
-    icon: typeof Code2,
-    items: Project[],
-    emptyText: string,
-    accentClass: string
-  ) {
-    const Icon = icon;
-    return (
-      <section className="life-card p-5">
-        <div className="mb-3.5 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Icon className={`h-4 w-4 ${accentClass}`} />
-            <h3 className="text-sm font-semibold text-white">{title}</h3>
-          </div>
-          <span className="rounded-full border border-white/[0.08] bg-white/[0.04] px-2 py-0.5 text-[11px] font-medium text-zinc-300">
-            {items.length}
-          </span>
-        </div>
-        {items.length === 0 ? (
-          <p className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4 text-xs text-zinc-400">
-            {emptyText}
-          </p>
-        ) : (
-          <div className="space-y-2.5">
-            {items.map((item) => (
-              <div
-                key={item.id}
-                className="life-card-hover rounded-xl border border-white/[0.07] bg-white/[0.025] p-3.5"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <p className="text-xs font-semibold text-white">
-                    {item.title}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => void deleteProject(item.id).then(loadRoadmap)}
-                    className="text-zinc-500 transition hover:text-rose-400"
-                    aria-label="Delete item"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-                <div className="mt-2.5 flex items-center justify-between gap-2">
-                  <span
-                    className={`rounded-full px-2 py-0.5 text-[10px] font-medium capitalize ${
-                      item.status === "completed"
-                        ? "bg-emerald-500/15 text-emerald-300"
-                        : "bg-white/[0.06] text-zinc-300"
-                    }`}
-                  >
-                    {item.status}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      void updateProject(item.id, {
-                        status:
-                          item.status === "completed" ? "active" : "completed",
-                      }).then(loadRoadmap)
-                    }
-                    className="life-btn-ghost px-2.5 py-1 text-[11px]"
-                  >
-                    {item.status === "completed" ? "Reopen" : "Complete"}
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
-    );
-  }
+  const allTracks: {
+    groupTitle: string;
+    icon: typeof Code2;
+    type: TrackFilter;
+    accentClass: string;
+    items: Project[];
+  }[] = [
+    {
+      groupTitle: "Research Papers",
+      icon: BookMarked,
+      type: "research_paper",
+      accentClass: "text-violet-300",
+      items: roadmap?.research_papers ?? [],
+    },
+    {
+      groupTitle: "Engineering Projects",
+      icon: Code2,
+      type: "engineering",
+      accentClass: "text-indigo-300",
+      items: roadmap?.projects ?? [],
+    },
+    {
+      groupTitle: "Courses",
+      icon: GraduationCap,
+      type: "course",
+      accentClass: "text-sky-300",
+      items: roadmap?.courses ?? [],
+    },
+  ];
+
+  const visibleGroups =
+    trackFilter === "all"
+      ? allTracks
+      : allTracks.filter((g) => g.type === trackFilter);
+
+  const totalTracksCount =
+    (roadmap?.research_papers.length ?? 0) +
+    (roadmap?.projects.length ?? 0) +
+    (roadmap?.courses.length ?? 0);
 
   return (
     <AppShell
       title="Learning Roadmap"
       subtitle="AI/ML builds, research paper reading tracks, courses, and next-step recommendations"
+      action={
+        <button
+          type="button"
+          onClick={() => {
+            setAddKind(activeTab === "tasks" ? "task" : "track");
+            setDrawerOpen(true);
+          }}
+          className="life-btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold"
+        >
+          <Plus className="h-3.5 w-3.5" />
+          Add
+        </button>
+      }
     >
       {error && (
         <div className="mb-5 rounded-2xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs text-rose-200">
@@ -187,19 +184,24 @@ export default function RoadmapPage() {
         </div>
       )}
 
-      {/* Next Recommended Learning Activity */}
+      {/* Layer 1: Recommended Next Hero Card */}
       {roadmap && (
-        <section className="life-card relative mb-6 overflow-hidden border-indigo-400/25 p-6">
+        <MotionCard
+          index={0}
+          className="relative mb-6 overflow-hidden border-indigo-400/25 p-6"
+        >
           <div className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-indigo-500/15 blur-3xl" />
           <div className="relative flex flex-wrap items-start justify-between gap-4">
-            <div>
+            <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-400/30 bg-indigo-500/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-indigo-200">
                   <Compass className="h-3.5 w-3.5" />
-                  Recommended Next ({roadmap.next_recommendation.item_type.replace("_", " ")})
+                  Recommended Next (
+                  {roadmap.next_recommendation.item_type.replace("_", " ")})
                 </span>
                 <span className="rounded-full border border-emerald-400/25 bg-emerald-500/15 px-2.5 py-1 text-[11px] font-medium text-emerald-300">
-                  {roadmap.completed_learning_tasks_7d} learning task(s) done in 7d
+                  {roadmap.completed_learning_tasks_7d} learning task(s) done in
+                  7d
                 </span>
               </div>
               <h3 className="mt-3 text-lg font-semibold text-white">
@@ -217,159 +219,313 @@ export default function RoadmapPage() {
               Start Focus Session <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
-        </section>
+        </MotionCard>
       )}
 
-      {/* Quick Add Forms */}
-      <div className="mb-6 grid gap-4 lg:grid-cols-2">
-        <form onSubmit={handleAddTrack} className="life-card p-5">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
-            Add Paper, Project, or Course
-          </h3>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <input
-              type="text"
-              required
-              value={trackTitle}
-              onChange={(e) => setTrackTitle(e.target.value)}
-              placeholder="e.g., LoRA Paper Notes or PyTorch Transformer..."
-              className="life-input min-w-[180px] flex-1 px-3 py-2 text-xs"
-            />
-            <select
-              value={trackType}
-              onChange={(e) => setTrackType(e.target.value as ProjectType)}
-              className="life-input px-3 py-2 text-xs"
-            >
-              <option value="research_paper">Research Paper</option>
-              <option value="engineering">Engineering Build</option>
-              <option value="course">Course</option>
-            </select>
-            <button
-              type="submit"
-              className="life-btn-primary inline-flex items-center gap-1 px-3.5 py-2 text-xs font-medium"
-            >
-              <Plus className="h-3.5 w-3.5" /> Add
-            </button>
-          </div>
-        </form>
+      {/* Layer 2: Segmented Tabs */}
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <LayerTabs
+          layoutId="roadmap-tabs"
+          activeTab={activeTab}
+          onChange={setActiveTab}
+          tabs={[
+            {
+              id: "tracks",
+              label: "Tracks & Papers",
+              icon: Compass,
+              count: totalTracksCount,
+            },
+            {
+              id: "tasks",
+              label: "Learning Tasks",
+              icon: ListChecks,
+              count: roadmap?.pending_learning_tasks.length ?? 0,
+            },
+          ]}
+        />
 
-        <form onSubmit={handleAddLearningTask} className="life-card p-5">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
-            Add Learning &amp; Career Task
-          </h3>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <input
-              type="text"
-              required
-              value={taskTitle}
-              onChange={(e) => setTaskTitle(e.target.value)}
-              placeholder="e.g., Implement multi-head attention from scratch"
-              className="life-input min-w-[180px] flex-1 px-3 py-2 text-xs"
-            />
-            <select
-              value={taskPriority}
-              onChange={(e) => setTaskPriority(Number(e.target.value))}
-              className="life-input px-2.5 py-2 text-xs"
-            >
-              {[5, 4, 3, 2, 1].map((p) => (
-                <option key={p} value={p}>
-                  P{p}
-                </option>
-              ))}
-            </select>
-            <input
-              type="number"
-              min={5}
-              max={480}
-              value={taskMins}
-              onChange={(e) => setTaskMins(e.target.value)}
-              className="life-input w-16 px-2 py-2 text-xs"
-            />
-            <button
-              type="submit"
-              className="life-btn-primary inline-flex items-center gap-1 px-3.5 py-2 text-xs font-medium"
-            >
-              <Plus className="h-3.5 w-3.5" /> Add
-            </button>
+        {activeTab === "tracks" && (
+          <div className="flex flex-wrap gap-1.5">
+            {(
+              [
+                { id: "all", label: "All" },
+                { id: "research_paper", label: "Research Papers" },
+                { id: "engineering", label: "Engineering" },
+                { id: "course", label: "Courses" },
+              ] as { id: TrackFilter; label: string }[]
+            ).map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                onClick={() => setTrackFilter(f.id)}
+                className={`rounded-full border px-3 py-1 text-xs font-medium transition ${
+                  trackFilter === f.id
+                    ? "border-white/25 bg-white text-[#07090E]"
+                    : "border-white/[0.08] bg-white/[0.04] text-zinc-400 hover:text-white"
+                }`}
+              >
+                {f.label}
+              </button>
+            ))}
           </div>
-        </form>
+        )}
       </div>
 
       {loading && !roadmap ? (
         <p className="text-xs text-zinc-400">Loading learning roadmap...</p>
       ) : (
-        <div className="space-y-6">
-          <div className="grid gap-5 lg:grid-cols-3">
-            {renderProjectList(
-              "Research Papers",
-              BookMarked,
-              roadmap?.research_papers ?? [],
-              "No research papers queued yet.",
-              "text-violet-300"
-            )}
-            {renderProjectList(
-              "Engineering Projects",
-              Code2,
-              roadmap?.projects ?? [],
-              "No technical builds added yet.",
-              "text-indigo-300"
-            )}
-            {renderProjectList(
-              "Courses",
-              GraduationCap,
-              roadmap?.courses ?? [],
-              "No academic or ML courses added yet.",
-              "text-sky-300"
-            )}
-          </div>
-
-          <section className="life-card p-6">
-            <h3 className="text-sm font-semibold text-white">
-              Pending Learning &amp; Career Tasks
-            </h3>
-            {!roadmap || roadmap.pending_learning_tasks.length === 0 ? (
-              <p className="mt-3 rounded-xl border border-white/[0.06] bg-white/[0.02] p-4 text-xs text-zinc-400">
-                No pending learning tasks.
-              </p>
-            ) : (
-              <ul className="mt-4 divide-y divide-white/[0.06]">
-                {roadmap.pending_learning_tasks.map((task) => (
-                  <li
-                    key={task.id}
-                    className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
-                  >
-                    <div className="flex items-center gap-3">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          void updateTask(task.id, { status: "done" }).then(
-                            loadRoadmap
-                          )
-                        }
-                        className="text-zinc-500 transition hover:text-emerald-400"
-                        title="Complete learning task"
-                      >
-                        <CheckCircle2 className="h-4.5 w-4.5" />
-                      </button>
-                      <div>
-                        <p className="text-sm font-medium text-white">
-                          {task.title}
-                        </p>
-                        <p className="text-[11px] text-zinc-400">
-                          P{task.priority}
-                          {task.estimated_mins
-                            ? ` · ${task.estimated_mins}m`
-                            : ""}
-                        </p>
+        <LayerStage activeKey={`${activeTab}-${trackFilter}`}>
+          {activeTab === "tracks" && (
+            <div
+              className={`grid gap-5 ${
+                trackFilter === "all" ? "lg:grid-cols-3" : "grid-cols-1"
+              }`}
+            >
+              {visibleGroups.map((group, gIdx) => {
+                const Icon = group.icon;
+                return (
+                  <MotionCard key={group.type} index={gIdx} className="p-5">
+                    <div className="mb-3.5 flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <Icon className={`h-4 w-4 ${group.accentClass}`} />
+                        <h3 className="text-sm font-semibold text-white">
+                          {group.groupTitle}
+                        </h3>
                       </div>
+                      <span className="rounded-full border border-white/[0.08] bg-white/[0.04] px-2 py-0.5 text-[11px] font-medium text-zinc-300">
+                        {group.items.length}
+                      </span>
                     </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-        </div>
+
+                    {group.items.length === 0 ? (
+                      <p className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4 text-xs text-zinc-400">
+                        No {group.groupTitle.toLowerCase()} added yet.
+                      </p>
+                    ) : (
+                      <div className="space-y-2.5">
+                        {group.items.map((item) => (
+                          <div
+                            key={item.id}
+                            className="rounded-xl border border-white/[0.07] bg-white/[0.025] p-3.5 transition hover:border-white/[0.14]"
+                          >
+                            <div className="flex items-start justify-between gap-2">
+                              <p className="text-xs font-semibold text-white">
+                                {item.title}
+                              </p>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  void deleteProject(item.id).then(loadRoadmap)
+                                }
+                                className="text-zinc-500 transition hover:text-rose-400"
+                                aria-label="Delete item"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </button>
+                            </div>
+                            <div className="mt-2.5 flex items-center justify-between gap-2">
+                              <span
+                                className={`rounded-full px-2 py-0.5 text-[10px] font-medium capitalize ${
+                                  item.status === "completed"
+                                    ? "bg-emerald-500/15 text-emerald-300"
+                                    : "bg-white/[0.06] text-zinc-300"
+                                }`}
+                              >
+                                {item.status}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  void updateProject(item.id, {
+                                    status:
+                                      item.status === "completed"
+                                        ? "active"
+                                        : "completed",
+                                  }).then(loadRoadmap)
+                                }
+                                className="life-btn-ghost px-2.5 py-1 text-[11px]"
+                              >
+                                {item.status === "completed"
+                                  ? "Reopen"
+                                  : "Complete"}
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </MotionCard>
+                );
+              })}
+            </div>
+          )}
+
+          {activeTab === "tasks" && (
+            <MotionCard index={0} className="p-6">
+              <h3 className="text-sm font-semibold text-white">
+                Pending Learning &amp; Career Tasks
+              </h3>
+              {!roadmap || roadmap.pending_learning_tasks.length === 0 ? (
+                <p className="mt-3 rounded-xl border border-white/[0.06] bg-white/[0.02] p-4 text-xs text-zinc-400">
+                  No pending learning tasks.
+                </p>
+              ) : (
+                <ul className="mt-4 divide-y divide-white/[0.06]">
+                  {roadmap.pending_learning_tasks.map((task) => (
+                    <li
+                      key={task.id}
+                      className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
+                    >
+                      <div className="flex items-center gap-3">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            void updateTask(task.id, { status: "done" }).then(
+                              loadRoadmap
+                            )
+                          }
+                          className="text-zinc-500 transition hover:text-emerald-400"
+                          title="Complete learning task"
+                        >
+                          <CheckCircle2 className="h-4.5 w-4.5" />
+                        </button>
+                        <div>
+                          <p className="text-sm font-medium text-white">
+                            {task.title}
+                          </p>
+                          <p className="text-[11px] text-zinc-400">
+                            P{task.priority}
+                            {task.estimated_mins
+                              ? ` · ${task.estimated_mins}m`
+                              : ""}
+                          </p>
+                        </div>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </MotionCard>
+          )}
+        </LayerStage>
       )}
+
+      {/* Slide-Over Add Drawer */}
+      <SlideOverDrawer
+        open={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        title="Add to Roadmap"
+        subtitle="Queue a paper, engineering build, course, or learning task."
+      >
+        <div className="mb-5">
+          <LayerTabs
+            layoutId="roadmap-add-kind"
+            activeTab={addKind}
+            onChange={setAddKind}
+            tabs={[
+              { id: "track", label: "Paper / Project / Course" },
+              { id: "task", label: "Learning Task" },
+            ]}
+          />
+        </div>
+
+        {addKind === "track" ? (
+          <form onSubmit={handleAddTrack} className="space-y-4">
+            <div>
+              <label className="mb-1.5 block text-xs font-medium text-zinc-300">
+                Title
+              </label>
+              <input
+                type="text"
+                required
+                autoFocus
+                value={trackTitle}
+                onChange={(e) => setTrackTitle(e.target.value)}
+                placeholder="e.g., LoRA Paper Notes or PyTorch Transformer..."
+                className="life-input w-full px-3.5 py-2.5 text-sm"
+              />
+            </div>
+
+            <div>
+              <label className="mb-1.5 block text-xs font-medium text-zinc-300">
+                Category
+              </label>
+              <select
+                value={trackType}
+                onChange={(e) => setTrackType(e.target.value as ProjectType)}
+                className="life-input w-full px-3 py-2 text-sm"
+              >
+                <option value="research_paper">Research Paper</option>
+                <option value="engineering">Engineering Build</option>
+                <option value="course">Course</option>
+              </select>
+            </div>
+
+            <button
+              type="submit"
+              className="life-btn-primary w-full px-4 py-2.5 text-xs font-semibold"
+            >
+              Add Track
+            </button>
+          </form>
+        ) : (
+          <form onSubmit={handleAddLearningTask} className="space-y-4">
+            <div>
+              <label className="mb-1.5 block text-xs font-medium text-zinc-300">
+                Learning Task
+              </label>
+              <input
+                type="text"
+                required
+                autoFocus
+                value={taskTitle}
+                onChange={(e) => setTaskTitle(e.target.value)}
+                placeholder="e.g., Implement multi-head attention from scratch"
+                className="life-input w-full px-3.5 py-2.5 text-sm"
+              />
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label className="mb-1.5 block text-xs font-medium text-zinc-300">
+                  Priority
+                </label>
+                <select
+                  value={taskPriority}
+                  onChange={(e) => setTaskPriority(Number(e.target.value))}
+                  className="life-input w-full px-3 py-2 text-sm"
+                >
+                  {[5, 4, 3, 2, 1].map((p) => (
+                    <option key={p} value={p}>
+                      P{p}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="mb-1.5 block text-xs font-medium text-zinc-300">
+                  Estimated Minutes
+                </label>
+                <input
+                  type="number"
+                  min={5}
+                  max={480}
+                  value={taskMins}
+                  onChange={(e) => setTaskMins(e.target.value)}
+                  className="life-input w-full px-3 py-2 text-sm"
+                />
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              className="life-btn-primary w-full px-4 py-2.5 text-xs font-semibold"
+            >
+              Add Learning Task
+            </button>
+          </form>
+        )}
+      </SlideOverDrawer>
     </AppShell>
   );
 }

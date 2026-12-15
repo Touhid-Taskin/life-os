@@ -8,9 +8,11 @@ import {
   type FormEvent,
   type KeyboardEvent,
 } from "react";
+import { motion } from "framer-motion";
 import {
   CheckCircle2,
   Loader2,
+  MessageSquare,
   MessageSquarePlus,
   Send,
   Sparkles,
@@ -20,6 +22,7 @@ import {
 import { AppShell } from "@/components/AppShell";
 import { useAuth } from "@/components/AuthProvider";
 import { PendingActionCard } from "@/components/PendingActionCard";
+import { ExpandableLayer } from "@/components/motion/LifeMotion";
 import {
   approvePendingAction,
   createChatThread,
@@ -53,6 +56,7 @@ export default function ChatPage() {
   const [activeThreadId, setActiveThreadId] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [pendingActions, setPendingActions] = useState<PendingAction[]>([]);
+  const [showMobileThreads, setShowMobileThreads] = useState(false);
 
   const [input, setInput] = useState("");
   const [useProModel, setUseProModel] = useState(false);
@@ -116,6 +120,7 @@ export default function ChatPage() {
       setThreads((prev) => [created, ...prev]);
       setActiveThreadId(created.id);
       setMessages([]);
+      setShowMobileThreads(false);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not create thread.");
     }
@@ -148,7 +153,10 @@ export default function ChatPage() {
           setLiveTools((prev) => {
             const next = [...prev];
             for (let i = next.length - 1; i >= 0; i -= 1) {
-              if (next[i].tool_name === tool_name && next[i].status === "running") {
+              if (
+                next[i].tool_name === tool_name &&
+                next[i].status === "running"
+              ) {
                 next[i] = {
                   tool_name,
                   status: status === "error" ? "error" : "ok",
@@ -156,7 +164,10 @@ export default function ChatPage() {
                 return next;
               }
             }
-            return [...next, { tool_name, status: status === "error" ? "error" : "ok" }];
+            return [
+              ...next,
+              { tool_name, status: status === "error" ? "error" : "ok" },
+            ];
           });
         },
         onPendingAction: (action) => {
@@ -226,66 +237,90 @@ export default function ChatPage() {
     (a) => a.status === "pending"
   ).length;
 
+  const threadListContent = (
+    <>
+      <div className="mb-3 flex items-center justify-between px-1">
+        <h3 className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+          Conversations
+        </h3>
+        {openPendingCount > 0 && (
+          <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-[10px] font-semibold text-amber-300">
+            {openPendingCount} pending
+          </span>
+        )}
+      </div>
+
+      {loadingThreads ? (
+        <p className="px-2 text-xs text-zinc-400">Loading threads...</p>
+      ) : threads.length === 0 ? (
+        <p className="px-2 text-xs text-zinc-400">
+          No conversations yet. Send a message to start.
+        </p>
+      ) : (
+        <div className="space-y-1">
+          {threads.map((thread) => {
+            const active = thread.id === activeThreadId;
+            return (
+              <button
+                key={thread.id}
+                type="button"
+                onClick={() => {
+                  setActiveThreadId(thread.id);
+                  setShowMobileThreads(false);
+                }}
+                className={`w-full truncate rounded-xl px-3 py-2 text-left text-xs font-medium transition ${
+                  active
+                    ? "border border-white/15 bg-white/[0.10] text-white"
+                    : "text-zinc-400 hover:bg-white/[0.05] hover:text-zinc-100"
+                }`}
+              >
+                {thread.title}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </>
+  );
+
   return (
     <AppShell
       title="AI Chat"
       subtitle="Gemini-powered life orchestrator with live backend tools and approval cards"
       action={
-        <button
-          type="button"
-          onClick={() => void handleNewThread()}
-          className="life-btn-primary inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold"
-        >
-          <MessageSquarePlus className="h-3.5 w-3.5" />
-          New Chat
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowMobileThreads((s) => !s)}
+            className="life-btn-ghost inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium lg:hidden"
+          >
+            <MessageSquare className="h-3.5 w-3.5" />
+            Threads
+          </button>
+          <button
+            type="button"
+            onClick={() => void handleNewThread()}
+            className="life-btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold"
+          >
+            <MessageSquarePlus className="h-3.5 w-3.5" />
+            New Chat
+          </button>
+        </div>
       }
     >
-      <div className="grid gap-6 lg:grid-cols-[240px_1fr]">
-        {/* Threads Sidebar */}
-        <aside className="life-card rounded-2xl p-4 lg:h-[calc(100vh-12rem)] lg:overflow-y-auto">
-          <div className="mb-3 flex items-center justify-between px-1">
-            <h3 className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-              Conversations
-            </h3>
-            {openPendingCount > 0 && (
-              <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-[10px] font-semibold text-amber-300">
-                {openPendingCount} pending
-              </span>
-            )}
-          </div>
+      {/* Collapsible Threads Drawer on Mobile/Tablet */}
+      <ExpandableLayer open={showMobileThreads} className="mb-4 lg:hidden">
+        <div className="life-card p-4">{threadListContent}</div>
+      </ExpandableLayer>
 
-          {loadingThreads ? (
-            <p className="px-2 text-xs text-zinc-400">Loading threads...</p>
-          ) : threads.length === 0 ? (
-            <p className="px-2 text-xs text-zinc-400">
-              No conversations yet. Send a message to start.
-            </p>
-          ) : (
-            <div className="space-y-1">
-              {threads.map((thread) => {
-                const active = thread.id === activeThreadId;
-                return (
-                  <button
-                    key={thread.id}
-                    type="button"
-                    onClick={() => setActiveThreadId(thread.id)}
-                    className={`w-full truncate rounded-xl px-3 py-2 text-left text-xs font-medium transition ${
-                      active
-                        ? "border border-white/15 bg-white/[0.10] text-white"
-                        : "text-zinc-400 hover:bg-white/[0.05] hover:text-zinc-100"
-                    }`}
-                  >
-                    {thread.title}
-                  </button>
-                );
-              })}
-            </div>
-          )}
+      <div className="grid gap-6 lg:grid-cols-[240px_1fr]">
+        {/* Desktop Threads Sidebar */}
+        <aside className="life-card hidden p-4 lg:block lg:h-[calc(100vh-12rem)] lg:overflow-y-auto">
+          {threadListContent}
         </aside>
 
         {/* Main Chat Panel */}
-        <div className="life-card flex flex-col rounded-2xl lg:h-[calc(100vh-12rem)]">
+        <div className="life-card flex min-w-0 flex-col lg:h-[calc(100vh-12rem)]">
           {/* Pending Approvals Banner */}
           {pendingActions.length > 0 && (
             <div className="space-y-2.5 border-b border-white/[0.07] bg-white/[0.02] p-4">
@@ -306,7 +341,12 @@ export default function ChatPage() {
           {/* Message Stream */}
           <div className="flex-1 space-y-4 overflow-y-auto p-5">
             {messages.length === 0 && !optimisticUserMsg ? (
-              <div className="mx-auto max-w-xl py-8 text-center">
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.3 }}
+                className="mx-auto max-w-xl py-8 text-center"
+              >
                 <div className="mx-auto mb-3 inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-indigo-500/15 text-indigo-300 ring-1 ring-indigo-400/25">
                   <Sparkles className="h-5 w-5" />
                 </div>
@@ -314,8 +354,9 @@ export default function ChatPage() {
                   How can LIFE OS help right now?
                 </h3>
                 <p className="mt-1 text-xs text-zinc-400">
-                  I inspect your real goals, pending tasks, and profile capacity—and
-                  always ask before approving schedules or modifying major records.
+                  I inspect your real goals, pending tasks, and profile
+                  capacity—and always ask before approving schedules or
+                  modifying major records.
                 </p>
 
                 <div className="mt-5 grid gap-2 sm:grid-cols-2">
@@ -330,14 +371,17 @@ export default function ChatPage() {
                     </button>
                   ))}
                 </div>
-              </div>
+              </motion.div>
             ) : (
               <>
                 {messages.map((msg) => {
                   const isUser = msg.role === "user";
                   return (
-                    <div
+                    <motion.div
                       key={msg.id}
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.2 }}
                       className={`flex ${isUser ? "justify-end" : "justify-start"}`}
                     >
                       <div
@@ -362,20 +406,28 @@ export default function ChatPage() {
                           </div>
                         )}
                       </div>
-                    </div>
+                    </motion.div>
                   );
                 })}
 
                 {optimisticUserMsg && (
-                  <div className="flex justify-end">
+                  <motion.div
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="flex justify-end"
+                  >
                     <div className="max-w-[85%] rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 px-4 py-3 text-sm text-white">
                       {optimisticUserMsg}
                     </div>
-                  </div>
+                  </motion.div>
                 )}
 
                 {streaming && (
-                  <div className="flex justify-start">
+                  <motion.div
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="flex justify-start"
+                  >
                     <div className="max-w-[85%] rounded-2xl border border-white/[0.08] bg-white/[0.04] px-4 py-3 text-xs text-zinc-300">
                       <div className="flex items-center gap-2 font-medium text-white">
                         <Loader2 className="h-3.5 w-3.5 animate-spin text-indigo-400" />
@@ -384,8 +436,10 @@ export default function ChatPage() {
                       {liveTools.length > 0 && (
                         <ul className="mt-2 space-y-1">
                           {liveTools.map((t, i) => (
-                            <li
+                            <motion.li
                               key={`${t.tool_name}-${i}`}
+                              initial={{ opacity: 0, x: -6 }}
+                              animate={{ opacity: 1, x: 0 }}
                               className="flex items-center gap-1.5 text-[11px]"
                             >
                               {t.status === "running" ? (
@@ -399,12 +453,12 @@ export default function ChatPage() {
                                   {t.tool_name}
                                 </code>
                               </span>
-                            </li>
+                            </motion.li>
                           ))}
                         </ul>
                       )}
                     </div>
-                  </div>
+                  </motion.div>
                 )}
               </>
             )}
@@ -429,7 +483,7 @@ export default function ChatPage() {
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={handleKeyDown}
                 placeholder="Ask LIFE OS to plan your day, adjust priorities, or inspect goals... (Enter to send)"
-                className="life-input flex-1 resize-none rounded-xl px-3.5 py-2.5 text-sm"
+                className="life-input flex-1 resize-none px-3.5 py-2.5 text-sm"
               />
 
               <div className="flex items-center justify-between gap-2 sm:flex-col sm:items-end">
@@ -449,7 +503,7 @@ export default function ChatPage() {
                 <button
                   type="submit"
                   disabled={streaming || !input.trim()}
-                  className="life-btn-ai inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold disabled:opacity-50"
+                  className="life-btn-ai inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold disabled:opacity-50"
                 >
                   <Send className="h-3.5 w-3.5" />
                   {streaming ? "Sending..." : "Send"}

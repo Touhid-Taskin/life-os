@@ -1,8 +1,10 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { motion } from "framer-motion";
 
 import { LifeOSMark } from "@/components/AppShell";
+import { SPRING_SMOOTH, SPRING_SNAPPY } from "@/components/motion/LifeMotion";
 import { getSupabaseBrowserClient } from "@/lib/supabase";
 
 export default function LoginPage() {
@@ -60,11 +62,16 @@ export default function LoginPage() {
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#07090E] px-4 py-12">
       {/* Ambient Obsidian Glow */}
       <div
-        className="pointer-events-none absolute -top-40 left-1/2 h-[420px] w-[640px] -translate-x-1/2 rounded-full bg-indigo-500/15 blur-[120px]"
+        className="life-aurora-drift pointer-events-none absolute -top-40 left-1/2 h-[420px] w-[640px] -translate-x-1/2 rounded-full bg-indigo-500/18 blur-[120px]"
         aria-hidden="true"
       />
 
-      <div className="life-card relative z-10 w-full max-w-md rounded-3xl p-8">
+      <motion.div
+        initial={{ opacity: 0, y: 16, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={SPRING_SMOOTH}
+        className="life-card relative z-10 w-full max-w-md rounded-3xl p-8"
+      >
         <div className="mb-6 flex items-center gap-3">
           <LifeOSMark />
           <div>
@@ -86,13 +93,20 @@ export default function LoginPage() {
               setError(null);
               setNotice(null);
             }}
-            className={`rounded-lg py-1.5 text-xs font-semibold transition ${
+            className={`relative rounded-lg py-1.5 text-xs font-semibold transition ${
               mode === "signin"
-                ? "bg-white text-[#07090E] shadow-xs"
+                ? "text-[#07090E]"
                 : "text-zinc-400 hover:text-white"
             }`}
           >
-            Sign in
+            {mode === "signin" && (
+              <motion.span
+                layoutId="login-mode"
+                transition={SPRING_SNAPPY}
+                className="absolute inset-0 rounded-lg bg-white shadow-xs"
+              />
+            )}
+            <span className="relative z-10">Sign in</span>
           </button>
           <button
             type="button"
@@ -101,13 +115,20 @@ export default function LoginPage() {
               setError(null);
               setNotice(null);
             }}
-            className={`rounded-lg py-1.5 text-xs font-semibold transition ${
+            className={`relative rounded-lg py-1.5 text-xs font-semibold transition ${
               mode === "signup"
-                ? "bg-white text-[#07090E] shadow-xs"
+                ? "text-[#07090E]"
                 : "text-zinc-400 hover:text-white"
             }`}
           >
-            Create account
+            {mode === "signup" && (
+              <motion.span
+                layoutId="login-mode"
+                transition={SPRING_SNAPPY}
+                className="absolute inset-0 rounded-lg bg-white shadow-xs"
+              />
+            )}
+            <span className="relative z-10">Create account</span>
           </button>
         </div>
 
@@ -128,7 +149,7 @@ export default function LoginPage() {
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="e.g., Taskin"
-                className="life-input w-full rounded-xl px-3.5 py-2.5 text-sm"
+                className="life-input w-full px-3.5 py-2.5 text-sm"
               />
             </div>
           )}
@@ -143,7 +164,7 @@ export default function LoginPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@university.edu"
-              className="life-input w-full rounded-xl px-3.5 py-2.5 text-sm"
+              className="life-input w-full px-3.5 py-2.5 text-sm"
             />
           </div>
 
@@ -158,7 +179,7 @@ export default function LoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="At least 6 characters"
-              className="life-input w-full rounded-xl px-3.5 py-2.5 text-sm"
+              className="life-input w-full px-3.5 py-2.5 text-sm"
             />
           </div>
 
@@ -177,7 +198,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="life-btn-primary w-full rounded-xl px-4 py-2.5 text-sm font-semibold disabled:opacity-50"
+            className="life-btn-primary w-full px-4 py-2.5 text-sm font-semibold disabled:opacity-50"
           >
             {submitting
               ? "Please wait..."
@@ -186,7 +207,7 @@ export default function LoginPage() {
                 : "Create account"}
           </button>
         </form>
-      </div>
+      </motion.div>
     </div>
   );
 }

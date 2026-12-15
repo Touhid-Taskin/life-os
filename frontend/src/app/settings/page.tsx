@@ -1,11 +1,19 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import { Brain, Sliders } from "lucide-react";
 
 import { AppShell } from "@/components/AppShell";
 import { useAuth } from "@/components/AuthProvider";
 import { MemoryInspector } from "@/components/MemoryInspector";
+import {
+  LayerStage,
+  LayerTabs,
+  MotionCard,
+} from "@/components/motion/LifeMotion";
 import { getProfile, updateProfile } from "@/lib/api";
+
+type SettingsTab = "preferences" | "memory";
 
 const DAYS_OF_WEEK = [
   "Sunday",
@@ -24,6 +32,8 @@ function trimSeconds(timeStr: string | null | undefined, fallback: string): stri
 
 export default function SettingsPage() {
   const { user, loading: authLoading } = useAuth();
+  const [activeTab, setActiveTab] = useState<SettingsTab>("preferences");
+
   const [displayName, setDisplayName] = useState("");
   const [timezone, setTimezone] = useState("Asia/Dhaka");
   const [wakeTime, setWakeTime] = useState("06:30");
@@ -86,151 +96,176 @@ export default function SettingsPage() {
       title="Settings & Memory Management"
       subtitle="Configure your daily rhythm, briefing times, and inspect long-term agent memories"
     >
-      <div className="grid gap-6 lg:grid-cols-3">
-        <form onSubmit={handleSave} className="life-card p-6 lg:col-span-2">
-          <h3 className="text-sm font-semibold text-white">
-            Profile &amp; Schedule Preferences
-          </h3>
-          <p className="mt-1 text-xs text-zinc-400">
-            LIFE OS uses these anchors to avoid overloading your daily plan and to schedule briefings in your local timezone.
-          </p>
-
-          {loading ? (
-            <p className="mt-6 text-xs text-zinc-400">Loading settings...</p>
-          ) : (
-            <div className="mt-5 grid gap-4 sm:grid-cols-2">
-              <div>
-                <label className="mb-1.5 block text-xs font-medium text-zinc-300">
-                  Display Name
-                </label>
-                <input
-                  type="text"
-                  value={displayName}
-                  onChange={(e) => setDisplayName(e.target.value)}
-                  className="life-input w-full px-3 py-2 text-sm"
-                />
-              </div>
-
-              <div>
-                <label className="mb-1.5 block text-xs font-medium text-zinc-300">
-                  IANA Timezone
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={timezone}
-                  onChange={(e) => setTimezone(e.target.value)}
-                  placeholder="Asia/Dhaka"
-                  className="life-input w-full px-3 py-2 text-sm"
-                />
-              </div>
-
-              <div>
-                <label className="mb-1.5 block text-xs font-medium text-zinc-300">
-                  Wake Time
-                </label>
-                <input
-                  type="time"
-                  value={wakeTime}
-                  onChange={(e) => setWakeTime(e.target.value)}
-                  className="life-input w-full px-3 py-2 text-sm"
-                />
-              </div>
-
-              <div>
-                <label className="mb-1.5 block text-xs font-medium text-zinc-300">
-                  Sleep Time
-                </label>
-                <input
-                  type="time"
-                  value={sleepTime}
-                  onChange={(e) => setSleepTime(e.target.value)}
-                  className="life-input w-full px-3 py-2 text-sm"
-                />
-              </div>
-
-              <div>
-                <label className="mb-1.5 block text-xs font-medium text-zinc-300">
-                  Daily Focus Target (minutes)
-                </label>
-                <input
-                  type="number"
-                  min={15}
-                  max={960}
-                  value={focusTarget}
-                  onChange={(e) => setFocusTarget(Number(e.target.value))}
-                  className="life-input w-full px-3 py-2 text-sm"
-                />
-              </div>
-
-              <div>
-                <label className="mb-1.5 block text-xs font-medium text-zinc-300">
-                  Weekly Review Day
-                </label>
-                <select
-                  value={weeklyDay}
-                  onChange={(e) => setWeeklyDay(Number(e.target.value))}
-                  className="life-input w-full px-3 py-2 text-sm"
-                >
-                  {DAYS_OF_WEEK.map((day, idx) => (
-                    <option key={day} value={idx}>
-                      {day}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="mb-1.5 block text-xs font-medium text-zinc-300">
-                  Morning Briefing Time
-                </label>
-                <input
-                  type="time"
-                  value={morningTime}
-                  onChange={(e) => setMorningTime(e.target.value)}
-                  className="life-input w-full px-3 py-2 text-sm"
-                />
-              </div>
-
-              <div>
-                <label className="mb-1.5 block text-xs font-medium text-zinc-300">
-                  Evening Reflection Time
-                </label>
-                <input
-                  type="time"
-                  value={eveningTime}
-                  onChange={(e) => setEveningTime(e.target.value)}
-                  className="life-input w-full px-3 py-2 text-sm"
-                />
-              </div>
-            </div>
-          )}
-
-          {error && (
-            <div className="mt-4 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-200">
-              {error}
-            </div>
-          )}
-
-          {savedMsg && (
-            <div className="mt-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-200">
-              {savedMsg}
-            </div>
-          )}
-
-          <div className="mt-6">
-            <button
-              type="submit"
-              disabled={saving || loading}
-              className="life-btn-primary px-4 py-2.5 text-sm font-medium disabled:opacity-50"
-            >
-              {saving ? "Saving..." : "Save preferences"}
-            </button>
-          </div>
-        </form>
-
-        <MemoryInspector />
+      <div className="mb-6">
+        <LayerTabs
+          layoutId="settings-tabs"
+          activeTab={activeTab}
+          onChange={setActiveTab}
+          tabs={[
+            { id: "preferences", label: "Schedule & Rhythm", icon: Sliders },
+            { id: "memory", label: "Agent Memory", icon: Brain },
+          ]}
+        />
       </div>
+
+      <LayerStage activeKey={activeTab}>
+        {activeTab === "preferences" && (
+          <div className="mx-auto max-w-3xl">
+            <MotionCard index={0} hover={false} className="p-6">
+              <form onSubmit={handleSave}>
+                <h3 className="text-sm font-semibold text-white">
+                  Profile &amp; Schedule Preferences
+                </h3>
+                <p className="mt-1 text-xs text-zinc-400">
+                  LIFE OS uses these anchors to avoid overloading your daily plan
+                  and to schedule briefings in your local timezone.
+                </p>
+
+                {loading ? (
+                  <p className="mt-6 text-xs text-zinc-400">
+                    Loading settings...
+                  </p>
+                ) : (
+                  <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                    <div>
+                      <label className="mb-1.5 block text-xs font-medium text-zinc-300">
+                        Display Name
+                      </label>
+                      <input
+                        type="text"
+                        value={displayName}
+                        onChange={(e) => setDisplayName(e.target.value)}
+                        className="life-input w-full px-3 py-2 text-sm"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="mb-1.5 block text-xs font-medium text-zinc-300">
+                        IANA Timezone
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={timezone}
+                        onChange={(e) => setTimezone(e.target.value)}
+                        placeholder="Asia/Dhaka"
+                        className="life-input w-full px-3 py-2 text-sm"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="mb-1.5 block text-xs font-medium text-zinc-300">
+                        Wake Time
+                      </label>
+                      <input
+                        type="time"
+                        value={wakeTime}
+                        onChange={(e) => setWakeTime(e.target.value)}
+                        className="life-input w-full px-3 py-2 text-sm"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="mb-1.5 block text-xs font-medium text-zinc-300">
+                        Sleep Time
+                      </label>
+                      <input
+                        type="time"
+                        value={sleepTime}
+                        onChange={(e) => setSleepTime(e.target.value)}
+                        className="life-input w-full px-3 py-2 text-sm"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="mb-1.5 block text-xs font-medium text-zinc-300">
+                        Daily Focus Target (minutes)
+                      </label>
+                      <input
+                        type="number"
+                        min={15}
+                        max={960}
+                        value={focusTarget}
+                        onChange={(e) => setFocusTarget(Number(e.target.value))}
+                        className="life-input w-full px-3 py-2 text-sm"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="mb-1.5 block text-xs font-medium text-zinc-300">
+                        Weekly Review Day
+                      </label>
+                      <select
+                        value={weeklyDay}
+                        onChange={(e) => setWeeklyDay(Number(e.target.value))}
+                        className="life-input w-full px-3 py-2 text-sm"
+                      >
+                        {DAYS_OF_WEEK.map((day, idx) => (
+                          <option key={day} value={idx}>
+                            {day}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="mb-1.5 block text-xs font-medium text-zinc-300">
+                        Morning Briefing Time
+                      </label>
+                      <input
+                        type="time"
+                        value={morningTime}
+                        onChange={(e) => setMorningTime(e.target.value)}
+                        className="life-input w-full px-3 py-2 text-sm"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="mb-1.5 block text-xs font-medium text-zinc-300">
+                        Evening Reflection Time
+                      </label>
+                      <input
+                        type="time"
+                        value={eveningTime}
+                        onChange={(e) => setEveningTime(e.target.value)}
+                        className="life-input w-full px-3 py-2 text-sm"
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {error && (
+                  <div className="mt-4 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-200">
+                    {error}
+                  </div>
+                )}
+
+                {savedMsg && (
+                  <div className="mt-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-200">
+                    {savedMsg}
+                  </div>
+                )}
+
+                <div className="mt-6">
+                  <button
+                    type="submit"
+                    disabled={saving || loading}
+                    className="life-btn-primary px-4 py-2.5 text-sm font-medium disabled:opacity-50"
+                  >
+                    {saving ? "Saving..." : "Save preferences"}
+                  </button>
+                </div>
+              </form>
+            </MotionCard>
+          </div>
+        )}
+
+        {activeTab === "memory" && (
+          <div className="mx-auto max-w-4xl">
+            <MemoryInspector />
+          </div>
+        )}
+      </LayerStage>
     </AppShell>
   );
 }

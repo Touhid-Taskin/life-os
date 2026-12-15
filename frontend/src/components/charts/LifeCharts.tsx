@@ -1,5 +1,9 @@
 "use client";
 
+import { useState } from "react";
+import { motion } from "framer-motion";
+
+import { AnimatedNumber, SPRING_SMOOTH } from "@/components/motion/LifeMotion";
 import {
   LIFE_DOMAINS,
   LIFE_DOMAIN_META,
@@ -38,6 +42,8 @@ export function ActivityRings({
   habitsPct,
   habitsLabel,
 }: ActivityRingsProps) {
+  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+
   const rings = [
     {
       label: "Tasks",
@@ -69,15 +75,27 @@ export function ActivityRings({
     (rings[0].pct + rings[1].pct + rings[2].pct) / 3
   );
 
+  const activeRing = hoveredIdx !== null ? rings[hoveredIdx] : null;
+
   return (
     <div className="flex items-center gap-5">
       <div className="relative h-32 w-32 shrink-0">
         <svg viewBox="0 0 120 120" className="h-32 w-32 -rotate-90">
-          {rings.map((ring) => {
+          {rings.map((ring, idx) => {
             const circ = 2 * Math.PI * ring.r;
             const offset = circ - (ring.pct / 100) * circ;
+            const dimmed = hoveredIdx !== null && hoveredIdx !== idx;
             return (
-              <g key={ring.label}>
+              <g
+                key={ring.label}
+                onMouseEnter={() => setHoveredIdx(idx)}
+                onMouseLeave={() => setHoveredIdx(null)}
+                className="cursor-pointer"
+                style={{
+                  opacity: dimmed ? 0.35 : 1,
+                  transition: "opacity 180ms ease",
+                }}
+              >
                 <circle
                   cx="60"
                   cy="60"
@@ -86,7 +104,7 @@ export function ActivityRings({
                   stroke={ring.track}
                   strokeWidth="8.5"
                 />
-                <circle
+                <motion.circle
                   cx="60"
                   cy="60"
                   r={ring.r}
@@ -95,46 +113,65 @@ export function ActivityRings({
                   strokeWidth="8.5"
                   strokeLinecap="round"
                   strokeDasharray={circ}
-                  strokeDashoffset={offset}
+                  initial={{ strokeDashoffset: circ }}
+                  animate={{ strokeDashoffset: offset }}
+                  transition={{
+                    duration: 0.9,
+                    delay: idx * 0.12,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
                   style={{
-                    filter: `drop-shadow(0 0 6px ${ring.color}55)`,
-                    transition: "stroke-dashoffset 600ms cubic-bezier(0.22, 1, 0.36, 1)",
+                    filter: `drop-shadow(0 0 7px ${ring.color}66)`,
                   }}
                 />
               </g>
             );
           })}
         </svg>
-        <div className="absolute inset-0 flex flex-col items-center justify-center">
+        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
           <span className="text-base font-semibold tracking-tight text-white">
-            {overall}%
+            <AnimatedNumber
+              value={activeRing ? activeRing.pct : overall}
+              suffix="%"
+            />
           </span>
           <span className="text-[9.5px] uppercase tracking-wider text-zinc-400">
-            Pulse
+            {activeRing ? activeRing.label : "Pulse"}
           </span>
         </div>
       </div>
 
-      <div className="min-w-0 flex-1 space-y-2.5">
-        {rings.map((ring) => (
-          <div key={ring.label} className="flex items-center justify-between gap-2">
-            <div className="flex min-w-0 items-center gap-2">
-              <span
-                className="h-2 w-2 shrink-0 rounded-full"
-                style={{
-                  backgroundColor: ring.color,
-                  boxShadow: `0 0 8px ${ring.color}`,
-                }}
-              />
-              <span className="text-xs font-medium text-zinc-200">
-                {ring.label}
+      <div className="min-w-0 flex-1 space-y-2">
+        {rings.map((ring, idx) => {
+          const active = hoveredIdx === idx;
+          const dimmed = hoveredIdx !== null && !active;
+          return (
+            <div
+              key={ring.label}
+              onMouseEnter={() => setHoveredIdx(idx)}
+              onMouseLeave={() => setHoveredIdx(null)}
+              className={`flex cursor-pointer items-center justify-between gap-2 rounded-lg px-2 py-1 transition ${
+                active ? "bg-white/[0.06]" : ""
+              } ${dimmed ? "opacity-45" : "opacity-100"}`}
+            >
+              <div className="flex min-w-0 items-center gap-2">
+                <span
+                  className="h-2 w-2 shrink-0 rounded-full"
+                  style={{
+                    backgroundColor: ring.color,
+                    boxShadow: `0 0 8px ${ring.color}`,
+                  }}
+                />
+                <span className="text-xs font-medium text-zinc-200">
+                  {ring.label}
+                </span>
+              </div>
+              <span className="truncate text-xs font-medium text-zinc-400">
+                {ring.detail}
               </span>
             </div>
-            <span className="truncate text-xs font-medium text-zinc-400">
-              {ring.detail}
-            </span>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );
@@ -152,7 +189,10 @@ export function WeeklyFocusChart({
   sessions,
   targetMins = 180,
 }: WeeklyFocusChartProps) {
-  const days: { dateStr: string; label: string; mins: number }[] = [];
+  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+
+  const days: { dateStr: string; label: string; shortDay: string; mins: number }[] =
+    [];
   const today = new Date();
   for (let i = 6; i >= 0; i -= 1) {
     const dt = new Date(today);
@@ -160,6 +200,7 @@ export function WeeklyFocusChart({
     days.push({
       dateStr: toLocalDateStr(dt),
       label: dt.toLocaleDateString(undefined, { weekday: "narrow" }),
+      shortDay: dt.toLocaleDateString(undefined, { weekday: "short" }),
       mins: 0,
     });
   }
@@ -174,21 +215,30 @@ export function WeeklyFocusChart({
     }
   }
 
-  const maxMins = Math.max(
-    targetMins,
-    ...days.map((d) => d.mins),
-    60
-  );
+  const maxMins = Math.max(targetMins, ...days.map((d) => d.mins), 60);
   const chartHeight = 96;
   const targetY = Math.max(
     8,
     chartHeight - Math.round((targetMins / maxMins) * chartHeight)
   );
   const total7d = days.reduce((sum, d) => sum + d.mins, 0);
+  const hoveredDay = hoveredIdx !== null ? days[hoveredIdx] : null;
 
   return (
     <div>
-      <div className="relative h-[120px] pt-2">
+      <div className="mb-1 flex min-h-[22px] items-center justify-end">
+        {hoveredDay ? (
+          <span className="rounded-full border border-sky-400/30 bg-sky-500/15 px-2.5 py-0.5 text-[10.5px] font-medium text-sky-200">
+            {hoveredDay.shortDay} · {hoveredDay.mins} mins
+          </span>
+        ) : (
+          <span className="text-[10.5px] text-zinc-500">
+            Hover a bar to inspect
+          </span>
+        )}
+      </div>
+
+      <div className="relative h-[120px] pt-1">
         <svg
           viewBox="0 0 280 116"
           className="h-full w-full overflow-visible"
@@ -199,6 +249,10 @@ export function WeeklyFocusChart({
             <linearGradient id="focusBarGrad" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="#38BDF8" />
               <stop offset="100%" stopColor="#6366F1" />
+            </linearGradient>
+            <linearGradient id="focusBarHover" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#7DD3FC" />
+              <stop offset="100%" stopColor="#818CF8" />
             </linearGradient>
           </defs>
 
@@ -220,29 +274,63 @@ export function WeeklyFocusChart({
             const rawH = Math.round((d.mins / maxMins) * chartHeight);
             const barH = d.mins > 0 ? Math.max(6, rawH) : 3;
             const y = chartHeight - barH;
+            const hovered = hoveredIdx === idx;
+            const dimmed = hoveredIdx !== null && !hovered;
+
             return (
-              <g key={d.dateStr}>
+              <g
+                key={d.dateStr}
+                onMouseEnter={() => setHoveredIdx(idx)}
+                onMouseLeave={() => setHoveredIdx(null)}
+                className="cursor-pointer"
+                style={{
+                  opacity: dimmed ? 0.45 : 1,
+                  transition: "opacity 160ms ease",
+                }}
+              >
                 <rect
+                  x={x - 6}
+                  y={0}
+                  width={barW + 12}
+                  height={116}
+                  fill="transparent"
+                />
+                <motion.rect
                   x={x}
-                  y={y}
                   width={barW}
-                  height={barH}
                   rx="6"
+                  initial={{ y: chartHeight, height: 0 }}
+                  animate={{ y, height: barH }}
+                  transition={{
+                    duration: 0.5,
+                    delay: idx * 0.05,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
                   fill={
                     d.mins > 0
-                      ? "url(#focusBarGrad)"
-                      : "rgba(255,255,255,0.08)"
+                      ? hovered
+                        ? "url(#focusBarHover)"
+                        : "url(#focusBarGrad)"
+                      : hovered
+                        ? "rgba(255,255,255,0.18)"
+                        : "rgba(255,255,255,0.08)"
+                  }
+                  style={
+                    hovered && d.mins > 0
+                      ? { filter: "drop-shadow(0 0 10px rgba(56,189,248,0.45))" }
+                      : undefined
                   }
                 >
                   <title>{`${d.dateStr}: ${d.mins} mins`}</title>
-                </rect>
-                {d.mins > 0 && (
+                </motion.rect>
+                {(d.mins > 0 || hovered) && (
                   <text
                     x={x + barW / 2}
-                    y={Math.max(10, y - 4)}
+                    y={Math.max(10, y - 5)}
                     textAnchor="middle"
-                    fill="#A1A1AA"
+                    fill={hovered ? "#F5F7FA" : "#A1A1AA"}
                     fontSize="8.5"
+                    fontWeight={hovered ? "600" : "500"}
                   >
                     {d.mins}
                   </text>
@@ -251,9 +339,9 @@ export function WeeklyFocusChart({
                   x={x + barW / 2}
                   y="112"
                   textAnchor="middle"
-                  fill={idx === 6 ? "#F5F7FA" : "#71717A"}
+                  fill={idx === 6 || hovered ? "#F5F7FA" : "#71717A"}
                   fontSize="9.5"
-                  fontWeight={idx === 6 ? "600" : "500"}
+                  fontWeight={idx === 6 || hovered ? "600" : "500"}
                 >
                   {d.label}
                 </text>
@@ -263,7 +351,9 @@ export function WeeklyFocusChart({
         </svg>
       </div>
       <div className="mt-2 flex items-center justify-between text-[11px] text-zinc-400">
-        <span>7-day total: <strong className="text-zinc-200">{total7d}m</strong></span>
+        <span>
+          7-day total: <strong className="text-zinc-200">{total7d}m</strong>
+        </span>
         <span>Target line: {targetMins}m/day</span>
       </div>
     </div>
@@ -278,6 +368,11 @@ interface HabitHeatmapProps {
 }
 
 export function HabitHeatmap({ logs }: HabitHeatmapProps) {
+  const [hoveredCell, setHoveredCell] = useState<{
+    dateStr: string;
+    count: number;
+  } | null>(null);
+
   const countsByDate = new Map<string, number>();
   for (const log of logs) {
     if (!log.completed) continue;
@@ -308,20 +403,38 @@ export function HabitHeatmap({ logs }: HabitHeatmapProps) {
   return (
     <div>
       <div className="grid grid-cols-7 gap-1.5">
-        {cells.map((cell) => (
-          <div
+        {cells.map((cell, idx) => (
+          <motion.div
             key={cell.dateStr}
+            initial={{ opacity: 0, scale: 0.7 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{
+              duration: 0.25,
+              delay: idx * 0.012,
+              ease: [0.22, 1, 0.36, 1],
+            }}
+            whileHover={{ scale: 1.12 }}
+            onMouseEnter={() => setHoveredCell(cell)}
+            onMouseLeave={() => setHoveredCell(null)}
             title={`${cell.dateStr}: ${cell.count} habit check-in(s)`}
-            className={`aspect-square rounded-md border transition hover:scale-105 ${getCellStyle(
+            className={`aspect-square cursor-pointer rounded-md border ${getCellStyle(
               cell.count
             )}`}
           />
         ))}
       </div>
-      <div className="mt-3 flex items-center justify-between text-[11px] text-zinc-400">
-        <span>
-          <strong className="text-zinc-200">{activeDays}</strong> / 28 active days
-        </span>
+
+      <div className="mt-3 flex min-h-[22px] flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-400">
+        {hoveredCell ? (
+          <span className="rounded-full border border-emerald-400/30 bg-emerald-500/15 px-2.5 py-0.5 text-[10.5px] font-medium text-emerald-200">
+            {hoveredCell.dateStr} · {hoveredCell.count} check-in(s)
+          </span>
+        ) : (
+          <span>
+            <strong className="text-zinc-200">{activeDays}</strong> / 28 active
+            days
+          </span>
+        )}
         <div className="flex items-center gap-1">
           <span>Less</span>
           <span className="h-2.5 w-2.5 rounded-xs bg-white/[0.06]" />
@@ -351,6 +464,8 @@ export function SixDomainRadar({
   sessions,
   habits,
 }: SixDomainRadarProps) {
+  const [hoveredDomain, setHoveredDomain] = useState<LifeDomain | null>(null);
+
   const rawScores: Record<LifeDomain, number> = {
     academics: 0,
     learning_career: 0,
@@ -388,7 +503,7 @@ export function SixDomainRadar({
   };
 
   const getPoint = (idx: number, ratio: number) => {
-    const angle = (-Math.PI / 2) + (idx * 2 * Math.PI) / 6;
+    const angle = -Math.PI / 2 + (idx * 2 * Math.PI) / 6;
     return {
       x: cx + Math.cos(angle) * maxR * ratio,
       y: cy + Math.sin(angle) * maxR * ratio,
@@ -436,6 +551,7 @@ export function SixDomainRadar({
         {/* Axis Spokes + Labels */}
         {LIFE_DOMAINS.map((domain, idx) => {
           const outer = getPoint(idx, 1);
+          const hovered = hoveredDomain === domain;
           return (
             <g key={domain}>
               <line
@@ -443,16 +559,20 @@ export function SixDomainRadar({
                 y1={cy}
                 x2={outer.x}
                 y2={outer.y}
-                stroke="rgba(255,255,255,0.07)"
+                stroke={
+                  hovered
+                    ? "rgba(129,140,248,0.4)"
+                    : "rgba(255,255,255,0.07)"
+                }
                 strokeWidth="1"
               />
               <text
                 x={outer.labelX}
                 y={outer.labelY + 3}
                 textAnchor="middle"
-                fill="#A1A1AA"
+                fill={hovered ? "#FFFFFF" : "#A1A1AA"}
                 fontSize="9"
-                fontWeight="500"
+                fontWeight={hovered ? "600" : "500"}
               >
                 {shortLabels[domain]}
               </text>
@@ -461,28 +581,58 @@ export function SixDomainRadar({
         })}
 
         {/* Active Balance Polygon */}
-        <polygon
+        <motion.polygon
           points={polygonPoints}
           fill="rgba(99, 102, 241, 0.24)"
           stroke="#818CF8"
           strokeWidth="1.8"
+          style={{ transformOrigin: "100px 92px" }}
+          initial={{ opacity: 0, scale: 0.35 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={SPRING_SMOOTH}
         />
 
         {/* Domain Vertices */}
-        {dataPoints.map((pt) => (
-          <circle
-            key={pt.domain}
-            cx={pt.x}
-            cy={pt.y}
-            r="3.2"
-            fill={LIFE_DOMAIN_META[pt.domain].color}
-            stroke="#07090E"
-            strokeWidth="1"
-          >
-            <title>{`${LIFE_DOMAIN_META[pt.domain].label}: ${pt.raw} pts`}</title>
-          </circle>
-        ))}
+        {dataPoints.map((pt, idx) => {
+          const hovered = hoveredDomain === pt.domain;
+          return (
+            <motion.circle
+              key={pt.domain}
+              cx={pt.x}
+              cy={pt.y}
+              r={hovered ? 5 : 3.4}
+              fill={LIFE_DOMAIN_META[pt.domain].color}
+              stroke="#07090E"
+              strokeWidth="1"
+              className="cursor-pointer"
+              initial={{ opacity: 0, scale: 0 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ delay: 0.15 + idx * 0.04, duration: 0.25 }}
+              onMouseEnter={() => setHoveredDomain(pt.domain)}
+              onMouseLeave={() => setHoveredDomain(null)}
+            >
+              <title>{`${LIFE_DOMAIN_META[pt.domain].label}: ${pt.raw} pts`}</title>
+            </motion.circle>
+          );
+        })}
       </svg>
+
+      <div className="mt-1 min-h-[22px] text-center">
+        {hoveredDomain ? (
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-400/30 bg-indigo-500/15 px-2.5 py-0.5 text-[10.5px] font-medium text-indigo-200">
+            <span
+              className="h-1.5 w-1.5 rounded-full"
+              style={{ backgroundColor: LIFE_DOMAIN_META[hoveredDomain].color }}
+            />
+            {LIFE_DOMAIN_META[hoveredDomain].label} · {rawScores[hoveredDomain]}{" "}
+            pts
+          </span>
+        ) : (
+          <span className="text-[10.5px] text-zinc-500">
+            Hover a vertex to inspect domain score
+          </span>
+        )}
+      </div>
     </div>
   );
 }

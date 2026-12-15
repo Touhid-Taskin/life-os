@@ -4,17 +4,22 @@
   color-scheme: dark;
 }
 
+html,
+body {
+  overflow-x: hidden;
+}
+
 body {
   background-color: #07090e;
   background-image:
     radial-gradient(
       900px 520px at 8% -5%,
-      rgba(99, 102, 241, 0.11),
+      rgba(99, 102, 241, 0.12),
       transparent 60%
     ),
     radial-gradient(
       760px 480px at 95% 100%,
-      rgba(16, 185, 129, 0.08),
+      rgba(16, 185, 129, 0.09),
       transparent 60%
     );
   background-attachment: fixed;
@@ -30,7 +35,39 @@ body {
   color: #ffffff;
 }
 
+@keyframes aurora-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.75;
+  }
+  50% {
+    transform: translate3d(24px, -16px, 0) scale(1.06);
+    opacity: 1;
+  }
+}
+
+@keyframes pulse-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 18px rgba(99, 102, 241, 0.38);
+  }
+  50% {
+    box-shadow: 0 0 30px rgba(129, 140, 248, 0.65);
+  }
+}
+
+.life-aurora-drift {
+  animation: aurora-drift 18s ease-in-out infinite;
+}
+
+.life-pulse-glow {
+  animation: pulse-glow 3.4s ease-in-out infinite;
+}
+
 .life-card {
+  position: relative;
+  border-radius: 1.25rem;
   background:
     linear-gradient(
       180deg,
@@ -44,6 +81,26 @@ body {
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.07),
     0 18px 40px -24px rgba(0, 0, 0, 0.85);
+}
+
+.life-spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 250ms ease;
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(129, 140, 248, 0.13),
+    rgba(255, 255, 255, 0.04) 35%,
+    transparent 65%
+  );
+}
+
+.life-spotlight:hover::before {
+  opacity: 1;
 }
 
 .life-card-hover {
@@ -62,6 +119,7 @@ body {
 }
 
 .life-input {
+  border-radius: 0.75rem;
   background-color: rgba(255, 255, 255, 0.045);
   border: 1px solid rgba(255, 255, 255, 0.1);
   color: #f5f7fa;
@@ -86,6 +144,7 @@ body {
 }
 
 .life-btn-primary {
+  border-radius: 0.75rem;
   background-color: #ffffff;
   color: #07090e;
   box-shadow: 0 0 20px rgba(255, 255, 255, 0.12);
@@ -98,7 +157,12 @@ body {
   background-color: #e4e4e7;
 }
 
+.life-btn-primary:active {
+  transform: scale(0.98);
+}
+
 .life-btn-ai {
+  border-radius: 0.75rem;
   background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
   color: #ffffff;
   box-shadow: 0 0 24px rgba(99, 102, 241, 0.35);
@@ -111,18 +175,28 @@ body {
   filter: brightness(1.08);
 }
 
+.life-btn-ai:active {
+  transform: scale(0.98);
+}
+
 .life-btn-ghost {
+  border-radius: 0.75rem;
   border: 1px solid rgba(255, 255, 255, 0.1);
   background-color: rgba(255, 255, 255, 0.04);
   color: #e4e4e7;
   transition:
     background-color 150ms ease,
-    border-color 150ms ease;
+    border-color 150ms ease,
+    transform 150ms ease;
 }
 
 .life-btn-ghost:hover {
   background-color: rgba(255, 255, 255, 0.09);
   border-color: rgba(255, 255, 255, 0.18);
+}
+
+.life-btn-ghost:active {
+  transform: scale(0.98);
 }
 
 ::-webkit-scrollbar {
@@ -141,4 +215,19 @@ body {
 
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(255, 255, 255, 0.25);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .life-aurora-drift,
+  .life-pulse-glow {
+    animation: none;
+  }
+
+  .life-card-hover,
+  .life-spotlight::before,
+  .life-btn-primary,
+  .life-btn-ai,
+  .life-btn-ghost {
+    transition: none;
+  }
 }

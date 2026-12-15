@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import {
+  Activity,
   AlertCircle,
   ArrowRight,
   CalendarClock,
@@ -25,6 +27,13 @@ import {
   SixDomainRadar,
   WeeklyFocusChart,
 } from "@/components/charts/LifeCharts";
+import {
+  AnimatedNumber,
+  LayerStage,
+  LayerTabs,
+  MotionCard,
+  SlideOverDrawer,
+} from "@/components/motion/LifeMotion";
 import {
   ApiError,
   createTask,
@@ -51,6 +60,8 @@ import {
   type Profile,
   type Task,
 } from "@/types/api";
+
+type DashboardTab = "today" | "pulse" | "briefing";
 
 function getGreeting(): string {
   const hour = new Date().getHours();
@@ -99,6 +110,8 @@ const PRIORITY_META: Record<number, { label: string; badgeClass: string }> = {
 
 export default function DashboardPage() {
   const { user, loading: authLoading } = useAuth();
+  const [activeTab, setActiveTab] = useState<DashboardTab>("today");
+
   const [summary, setSummary] = useState<DashboardSummary | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [focusStats, setFocusStats] = useState<FocusStats | null>(null);
@@ -223,7 +236,9 @@ export default function DashboardPage() {
   const focusTarget = profile?.daily_focus_target_mins ?? 180;
   const todayFocusMins = focusStats?.today_mins ?? 0;
   const focusPct =
-    focusTarget > 0 ? Math.min(100, Math.round((todayFocusMins / focusTarget) * 100)) : 0;
+    focusTarget > 0
+      ? Math.min(100, Math.round((todayFocusMins / focusTarget) * 100))
+      : 0;
 
   const habitsLoggedToday = habits.filter((h) => h.logged_today).length;
   const habitsPct =
@@ -236,6 +251,8 @@ export default function DashboardPage() {
     ...(summary?.upcoming_deadlines ?? []),
   ];
 
+  const prioritiesCount = summary?.todays_priorities.length ?? 0;
+
   return (
     <AppShell
       title={`${getGreeting()}, ${displayName}`}
@@ -243,96 +260,14 @@ export default function DashboardPage() {
       action={
         <button
           type="button"
-          onClick={() => setShowQuickAdd((prev) => !prev)}
-          className="life-btn-primary inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold"
+          onClick={() => setShowQuickAdd(true)}
+          className="life-btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold"
         >
           <Plus className="h-3.5 w-3.5" />
           Quick Task
         </button>
       }
     >
-      {showQuickAdd && (
-        <form
-          onSubmit={handleQuickAdd}
-          className="life-card mb-6 rounded-2xl p-5"
-        >
-          <div className="mb-3 flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-white">
-              Add a task to today&apos;s flow
-            </h3>
-            <button
-              type="button"
-              onClick={() => setShowQuickAdd(false)}
-              className="text-xs font-medium text-zinc-400 hover:text-white"
-            >
-              Cancel
-            </button>
-          </div>
-
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-            <input
-              type="text"
-              required
-              value={quickTitle}
-              onChange={(e) => setQuickTitle(e.target.value)}
-              placeholder="What needs to move forward?"
-              className="life-input rounded-xl px-3.5 py-2 text-sm lg:col-span-2"
-            />
-            <select
-              value={quickDomain}
-              onChange={(e) => setQuickDomain(e.target.value as LifeDomain)}
-              className="life-input rounded-xl px-3 py-2 text-sm"
-            >
-              {LIFE_DOMAINS.map((d) => (
-                <option key={d} value={d}>
-                  {LIFE_DOMAIN_META[d].label}
-                </option>
-              ))}
-            </select>
-            <select
-              value={quickPriority}
-              onChange={(e) => setQuickPriority(Number(e.target.value))}
-              className="life-input rounded-xl px-3 py-2 text-sm"
-            >
-              <option value={5}>Critical</option>
-              <option value={4}>High</option>
-              <option value={3}>Normal</option>
-              <option value={2}>Low</option>
-              <option value={1}>Optional</option>
-            </select>
-            <div className="flex gap-2">
-              <input
-                type="number"
-                min={5}
-                max={480}
-                value={quickMins}
-                onChange={(e) => setQuickMins(e.target.value)}
-                placeholder="Mins"
-                className="life-input w-20 rounded-xl px-3 py-2 text-sm"
-              />
-              <button
-                type="submit"
-                disabled={savingTask}
-                className="life-btn-primary flex-1 rounded-xl px-3 py-2 text-xs font-semibold disabled:opacity-50"
-              >
-                {savingTask ? "Adding..." : "Save"}
-              </button>
-            </div>
-          </div>
-
-          <div className="mt-3 flex items-center gap-3 text-xs text-zinc-400">
-            <label htmlFor="quick-due">Optional deadline:</label>
-            <input
-              id="quick-due"
-              type="datetime-local"
-              value={quickDue}
-              onChange={(e) => setQuickDue(e.target.value)}
-              className="life-input rounded-lg px-2.5 py-1 text-xs"
-            />
-          </div>
-        </form>
-      )}
-
       {error && (
         <div className="mb-6 flex items-start gap-3 rounded-2xl border border-amber-400/30 bg-amber-500/10 p-4 text-sm text-amber-200">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
@@ -345,7 +280,7 @@ export default function DashboardPage() {
           <button
             type="button"
             onClick={() => void loadDashboard()}
-            className="life-btn-ghost rounded-lg px-2.5 py-1 text-xs font-medium"
+            className="life-btn-ghost px-2.5 py-1 text-xs font-medium"
           >
             Retry
           </button>
@@ -354,443 +289,634 @@ export default function DashboardPage() {
 
       {loading && !summary ? (
         <div className="space-y-5">
+          <div className="h-44 animate-pulse rounded-2xl border border-white/[0.06] bg-white/[0.03]" />
+          <div className="h-10 w-80 animate-pulse rounded-2xl bg-white/[0.04]" />
           <div className="grid gap-5 lg:grid-cols-3">
-            {Array.from({ length: 3 }).map((_, idx) => (
-              <div
-                key={idx}
-                className="h-52 animate-pulse rounded-2xl border border-white/[0.06] bg-white/[0.03]"
-              />
-            ))}
-          </div>
-          <div className="grid gap-5 lg:grid-cols-3">
-            {Array.from({ length: 3 }).map((_, idx) => (
-              <div
-                key={idx}
-                className="h-44 animate-pulse rounded-2xl border border-white/[0.06] bg-white/[0.03]"
-              />
-            ))}
+            <div className="h-64 animate-pulse rounded-2xl border border-white/[0.06] bg-white/[0.03] lg:col-span-2" />
+            <div className="h-64 animate-pulse rounded-2xl border border-white/[0.06] bg-white/[0.03]" />
           </div>
         </div>
       ) : (
         <div className="space-y-6">
-          {/* Row 1: Visual Hero Bento (Activity Rings, 7-Day Focus Chart, 6-Domain Radar) */}
-          <div className="grid gap-5 lg:grid-cols-3">
-            <section className="life-card life-card-hover rounded-2xl p-6">
-              <div className="mb-4 flex items-center justify-between">
-                <div>
-                  <h3 className="text-sm font-semibold text-white">
-                    Daily Pulse
-                  </h3>
-                  <p className="text-xs text-zinc-400">
-                    Tasks, deep work &amp; habits today
-                  </p>
-                </div>
-              </div>
-              <ActivityRings
-                tasksPct={summary?.task_counts.completion_pct ?? 0}
-                tasksLabel={`${summary?.task_counts.done ?? 0}/${summary?.task_counts.total ?? 0}`}
-                focusPct={focusPct}
-                focusLabel={`${todayFocusMins}/${focusTarget}m`}
-                habitsPct={habitsPct}
-                habitsLabel={`${habitsLoggedToday}/${habits.length}`}
-              />
-            </section>
-
-            <section className="life-card life-card-hover rounded-2xl p-6">
-              <div className="mb-2 flex items-center justify-between">
-                <div>
-                  <h3 className="text-sm font-semibold text-white">
-                    7-Day Focus Trend
-                  </h3>
-                  <p className="text-xs text-zinc-400">
-                    Deep-work minutes per day
-                  </p>
-                </div>
-                <Link
-                  href="/focus"
-                  className="text-xs font-medium text-sky-400 hover:text-sky-300"
-                >
-                  Timer
-                </Link>
-              </div>
-              <WeeklyFocusChart sessions={sessions} targetMins={focusTarget} />
-            </section>
-
-            <section className="life-card life-card-hover rounded-2xl p-6">
-              <div className="mb-1 flex items-center justify-between">
-                <div>
-                  <h3 className="text-sm font-semibold text-white">
-                    6-Domain Balance
-                  </h3>
-                  <p className="text-xs text-zinc-400">
-                    Momentum across all life areas
-                  </p>
-                </div>
-                <Link
-                  href="/goals"
-                  className="text-xs font-medium text-indigo-400 hover:text-indigo-300"
-                >
-                  Goals
-                </Link>
-              </div>
-              <SixDomainRadar
-                goals={goals}
-                tasks={allKnownTasks}
-                sessions={sessions}
-                habits={habits}
-              />
-            </section>
-          </div>
-
-          {/* Row 2: Execution & Consistency (Today's Priorities + 28-Day Habit Heatmap) */}
-          <div className="grid gap-5 lg:grid-cols-3">
-            <section className="life-card life-card-hover rounded-2xl p-6 lg:col-span-2">
-              <div className="mb-4 flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-500/15 text-indigo-400 ring-1 ring-indigo-400/20">
-                    <ListChecks className="h-4 w-4" />
-                  </span>
-                  <div>
-                    <h3 className="text-sm font-semibold text-white">
-                      Today&apos;s Priorities
-                    </h3>
-                    <p className="text-xs text-zinc-400">
-                      Top active tasks ranked by priority and deadline
-                    </p>
-                  </div>
-                </div>
-                <Link
-                  href="/goals"
-                  className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-zinc-400 transition hover:bg-white/[0.06] hover:text-white"
-                >
-                  Manage all <ArrowRight className="h-3 w-3" />
-                </Link>
+          {/* Layer 1: Hero Daily Pulse Strip */}
+          <MotionCard index={0} hover={false} className="p-6">
+            <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+              <div className="min-w-0 lg:w-[320px]">
+                <ActivityRings
+                  tasksPct={summary?.task_counts.completion_pct ?? 0}
+                  tasksLabel={`${summary?.task_counts.done ?? 0}/${summary?.task_counts.total ?? 0}`}
+                  focusPct={focusPct}
+                  focusLabel={`${todayFocusMins}/${focusTarget}m`}
+                  habitsPct={habitsPct}
+                  habitsLabel={`${habitsLoggedToday}/${habits.length}`}
+                />
               </div>
 
-              {!summary || summary.todays_priorities.length === 0 ? (
-                <div className="flex flex-col items-center justify-center rounded-2xl border border-white/[0.06] bg-white/[0.02] px-6 py-8 text-center">
-                  <p className="text-sm font-medium text-white">
-                    Your priority queue is clear
+              <div className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-3">
+                <div className="rounded-2xl border border-white/[0.07] bg-white/[0.025] p-4">
+                  <p className="text-[11px] font-medium text-zinc-400">
+                    Tasks Done Today
                   </p>
-                  <p className="mt-1 max-w-sm text-xs text-zinc-400">
-                    Add a priority task above or ask LIFE OS to draft today&apos;s
-                    schedule from your goals.
-                  </p>
-                  <div className="mt-4 flex gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setShowQuickAdd(true)}
-                      className="life-btn-primary inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-semibold"
-                    >
-                      <Plus className="h-3.5 w-3.5" /> Add Task
-                    </button>
-                    <Link
-                      href="/chat"
-                      className="life-btn-ai inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-semibold"
-                    >
-                      <Sparkles className="h-3.5 w-3.5" /> Plan with AI
-                    </Link>
-                  </div>
-                </div>
-              ) : (
-                <ul className="space-y-2">
-                  {summary.todays_priorities.map((task) => {
-                    const busy = busyTaskId === task.id;
-                    const prio = PRIORITY_META[task.priority] ?? PRIORITY_META[3];
-                    return (
-                      <li
-                        key={task.id}
-                        className="group flex items-center justify-between gap-3 rounded-xl border border-white/[0.06] bg-white/[0.025] px-3.5 py-2.5 transition hover:border-white/[0.14] hover:bg-white/[0.05]"
-                      >
-                        <div className="flex min-w-0 items-start gap-3">
-                          <button
-                            type="button"
-                            disabled={busy}
-                            onClick={() => void handleCompleteTask(task)}
-                            title="Mark complete"
-                            className="mt-0.5 text-zinc-500 transition hover:text-emerald-400 disabled:opacity-40"
-                          >
-                            <CheckCircle2 className="h-4.5 w-4.5" />
-                          </button>
-                          <div className="min-w-0">
-                            <p className="truncate text-sm font-medium text-zinc-100">
-                              {task.title}
-                            </p>
-                            <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                              <DomainBadge domain={task.life_domain} />
-                              <span
-                                className={`rounded-full border px-2 py-0.5 text-[10.5px] font-medium ${prio.badgeClass}`}
-                              >
-                                {prio.label}
-                              </span>
-                              {task.estimated_mins && (
-                                <span className="inline-flex items-center gap-1 text-[11px] text-zinc-400">
-                                  <Clock className="h-3 w-3" />
-                                  {task.estimated_mins}m
-                                </span>
-                              )}
-                              {task.postpone_count > 0 && (
-                                <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[10.5px] font-medium text-amber-300">
-                                  Postponed {task.postpone_count}×
-                                </span>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-
-                        <button
-                          type="button"
-                          disabled={busy}
-                          onClick={() => void handlePostponeOneDay(task)}
-                          className="life-btn-ghost shrink-0 rounded-lg px-2.5 py-1 text-[11px] font-medium disabled:opacity-40"
-                        >
-                          +1d
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-            </section>
-
-            {/* 28-Day Habit Consistency Heatmap */}
-            <section className="life-card life-card-hover flex flex-col justify-between rounded-2xl p-6">
-              <div>
-                <div className="mb-4 flex items-center justify-between">
-                  <div className="flex items-center gap-2.5">
-                    <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400 ring-1 ring-emerald-400/20">
-                      <Flame className="h-4 w-4" />
+                  <p className="mt-1.5 text-2xl font-semibold text-white">
+                    <AnimatedNumber value={summary?.task_counts.done ?? 0} />{" "}
+                    <span className="text-xs font-normal text-zinc-400">
+                      / {summary?.task_counts.total ?? 0}
                     </span>
-                    <div>
-                      <h3 className="text-sm font-semibold text-white">
-                        Habit Consistency
-                      </h3>
-                      <p className="text-xs text-zinc-400">Last 28 days</p>
-                    </div>
-                  </div>
-                  <Link
-                    href="/habits"
-                    className="text-xs font-medium text-emerald-400 hover:text-emerald-300"
-                  >
-                    Log
-                  </Link>
+                  </p>
                 </div>
-                <HabitHeatmap logs={habitLogs} />
-              </div>
-            </section>
-          </div>
 
-          {/* Row 3: Focus, Active Goals, Deadlines */}
-          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            <section className="life-card life-card-hover rounded-2xl p-6">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-sky-500/15 text-sky-400 ring-1 ring-sky-400/20">
-                    <Timer className="h-4 w-4" />
-                  </span>
-                  <h3 className="text-sm font-semibold text-white">
-                    Focus Session
-                  </h3>
+                <div className="rounded-2xl border border-white/[0.07] bg-white/[0.025] p-4">
+                  <p className="text-[11px] font-medium text-zinc-400">
+                    Deep Work Minutes
+                  </p>
+                  <p className="mt-1.5 text-2xl font-semibold text-sky-300">
+                    <AnimatedNumber value={todayFocusMins} suffix="m" />{" "}
+                    <span className="text-xs font-normal text-zinc-400">
+                      / {focusTarget}m
+                    </span>
+                  </p>
                 </div>
+
+                <div className="rounded-2xl border border-white/[0.07] bg-white/[0.025] p-4">
+                  <p className="text-[11px] font-medium text-zinc-400">
+                    Habits Logged
+                  </p>
+                  <p className="mt-1.5 text-2xl font-semibold text-emerald-300">
+                    <AnimatedNumber value={habitsLoggedToday} />{" "}
+                    <span className="text-xs font-normal text-zinc-400">
+                      / {habits.length}
+                    </span>
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap gap-2 lg:flex-col lg:items-stretch">
                 <Link
                   href="/focus"
-                  className="text-xs font-medium text-zinc-400 hover:text-white"
+                  className="life-btn-ghost inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-medium"
                 >
-                  Open timer
-                </Link>
-              </div>
-
-              {summary?.active_focus_session ? (
-                <div className="mt-4 rounded-xl border border-emerald-400/30 bg-emerald-500/10 p-4">
-                  <DomainBadge domain={summary.active_focus_session.life_domain} />
-                  <p className="mt-2 text-sm font-semibold text-white">
-                    {summary.active_focus_session.subject}
-                  </p>
-                  <p className="mt-1 text-xs text-emerald-300">
-                    Target: {summary.active_focus_session.planned_mins} mins
-                  </p>
-                </div>
-              ) : (
-                <div className="mt-4 rounded-xl border border-white/[0.06] bg-white/[0.025] p-4">
-                  <p className="text-xs font-medium text-zinc-200">
-                    Ready for deep work
-                  </p>
-                  <p className="mt-1 text-xs leading-relaxed text-zinc-400">
-                    Start a timed session and track interruptions cleanly.
-                  </p>
-                  <Link
-                    href="/focus"
-                    className="life-btn-primary mt-3 inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-[11px] font-semibold"
-                  >
-                    Start Session <ArrowRight className="h-3 w-3" />
-                  </Link>
-                </div>
-              )}
-            </section>
-
-            <section className="life-card life-card-hover rounded-2xl p-6">
-              <div className="mb-4 flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-violet-500/15 text-violet-400 ring-1 ring-violet-400/20">
-                    <Target className="h-4 w-4" />
-                  </span>
-                  <h3 className="text-sm font-semibold text-white">
-                    Active Goals
-                  </h3>
-                </div>
-                <Link
-                  href="/goals"
-                  className="text-xs font-medium text-zinc-400 hover:text-white"
-                >
-                  All goals
-                </Link>
-              </div>
-
-              {!summary || summary.active_goals.length === 0 ? (
-                <div className="rounded-xl border border-white/[0.06] bg-white/[0.025] p-4">
-                  <p className="text-xs text-zinc-400">
-                    Define your semester, AI/ML, fitness, and spiritual goals.
-                  </p>
-                  <Link
-                    href="/goals"
-                    className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-indigo-300 underline underline-offset-4"
-                  >
-                    Add your first goal
-                  </Link>
-                </div>
-              ) : (
-                <div className="space-y-3.5">
-                  {summary.active_goals.slice(0, 4).map((goal) => {
-                    const meta =
-                      LIFE_DOMAIN_META[goal.life_domain] ??
-                      LIFE_DOMAIN_META.productivity;
-                    return (
-                      <div key={goal.id}>
-                        <div className="flex items-center justify-between gap-2">
-                          <p className="truncate text-xs font-medium text-zinc-100">
-                            {goal.title}
-                          </p>
-                          <span className="shrink-0 text-[11px] font-semibold text-zinc-300">
-                            {goal.progress_pct}%
-                          </span>
-                        </div>
-                        <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/[0.08]">
-                          <div
-                            className="h-full rounded-full transition-all duration-300"
-                            style={{
-                              width: `${goal.progress_pct}%`,
-                              backgroundColor: meta.color,
-                              boxShadow: `0 0 10px ${meta.color}66`,
-                            }}
-                          />
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </section>
-
-            <section className="life-card life-card-hover rounded-2xl p-6">
-              <div className="mb-4 flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-500/15 text-amber-400 ring-1 ring-amber-400/20">
-                    <CalendarClock className="h-4 w-4" />
-                  </span>
-                  <h3 className="text-sm font-semibold text-white">
-                    Upcoming Deadlines
-                  </h3>
-                </div>
-              </div>
-
-              {!summary || summary.upcoming_deadlines.length === 0 ? (
-                <p className="rounded-xl border border-white/[0.06] bg-white/[0.025] p-4 text-xs text-zinc-400">
-                  No deadlines in the next 7 days.
-                </p>
-              ) : (
-                <ul className="space-y-2">
-                  {summary.upcoming_deadlines.slice(0, 5).map((task) => {
-                    const dl = formatDeadline(task.due_at);
-                    return (
-                      <li
-                        key={task.id}
-                        className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.06] bg-white/[0.025] px-3 py-2"
-                      >
-                        <span className="truncate text-xs font-medium text-zinc-100">
-                          {task.title}
-                        </span>
-                        <span
-                          className={`shrink-0 text-[11px] font-medium ${
-                            dl.overdue ? "text-rose-400" : "text-zinc-400"
-                          }`}
-                        >
-                          {dl.label}
-                        </span>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-            </section>
-          </div>
-
-          {/* Row 4: Glowing AI Intelligence Briefing Banner */}
-          <section className="relative overflow-hidden rounded-2xl border border-indigo-400/25 bg-gradient-to-r from-indigo-500/[0.12] via-[#0F1526]/90 to-violet-500/[0.10] p-6 backdrop-blur-xl">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-500/20 text-indigo-300 ring-1 ring-indigo-400/30">
-                  <Sparkles className="h-4 w-4" />
-                </span>
-                <div>
-                  <h3 className="text-sm font-semibold text-white">
-                    AI Intelligence &amp; Briefings
-                  </h3>
-                  <p className="text-xs text-zinc-300">
-                    Personalized morning plans, behavioral observations, and weekly reviews
-                  </p>
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                <Link
-                  href="/analytics"
-                  className="life-btn-ghost rounded-xl px-3 py-1.5 text-xs font-medium"
-                >
-                  Weekly Analytics
+                  <Timer className="h-3.5 w-3.5 text-sky-400" />
+                  Start Focus
                 </Link>
                 <Link
                   href="/chat"
-                  className="life-btn-ai rounded-xl px-3.5 py-1.5 text-xs font-semibold"
+                  className="life-btn-ai inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold"
                 >
-                  Open AI Chat
+                  <Sparkles className="h-3.5 w-3.5" />
+                  Ask LIFE OS
                 </Link>
               </div>
             </div>
+          </MotionCard>
 
-            {summary?.latest_briefing ? (
-              <div className="mt-4 rounded-xl border border-white/[0.08] bg-black/25 p-4">
-                <p className="text-xs font-semibold text-indigo-200">
-                  {summary.latest_briefing.title} ·{" "}
-                  {summary.latest_briefing.briefing_date}
-                </p>
-                <p className="mt-1.5 whitespace-pre-line text-xs leading-relaxed text-zinc-300">
-                  {summary.latest_briefing.content_markdown}
-                </p>
+          {/* Layer 2: Segmented Layer Navigation */}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <LayerTabs
+              layoutId="dashboard-tabs"
+              activeTab={activeTab}
+              onChange={setActiveTab}
+              tabs={[
+                {
+                  id: "today",
+                  label: "Today's Flow",
+                  icon: ListChecks,
+                  count: prioritiesCount,
+                },
+                { id: "pulse", label: "Visual Pulse", icon: Activity },
+                {
+                  id: "briefing",
+                  label: "Goals & AI Brief",
+                  icon: Sparkles,
+                  count: summary?.active_goals.length ?? 0,
+                },
+              ]}
+            />
+          </div>
+
+          {/* Layer Stage */}
+          <LayerStage activeKey={activeTab}>
+            {activeTab === "today" && (
+              <div className="grid gap-5 lg:grid-cols-3">
+                <MotionCard index={1} className="p-6 lg:col-span-2">
+                  <div className="mb-4 flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-500/15 text-indigo-400 ring-1 ring-indigo-400/20">
+                        <ListChecks className="h-4 w-4" />
+                      </span>
+                      <div>
+                        <h3 className="text-sm font-semibold text-white">
+                          Today&apos;s Priorities
+                        </h3>
+                        <p className="text-xs text-zinc-400">
+                          Top active tasks ranked by priority and deadline
+                        </p>
+                      </div>
+                    </div>
+                    <Link
+                      href="/goals"
+                      className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-zinc-400 transition hover:bg-white/[0.06] hover:text-white"
+                    >
+                      Manage all <ArrowRight className="h-3 w-3" />
+                    </Link>
+                  </div>
+
+                  {!summary || summary.todays_priorities.length === 0 ? (
+                    <div className="flex flex-col items-center justify-center rounded-2xl border border-white/[0.06] bg-white/[0.02] px-6 py-10 text-center">
+                      <p className="text-sm font-medium text-white">
+                        Your priority queue is clear
+                      </p>
+                      <p className="mt-1 max-w-sm text-xs text-zinc-400">
+                        Add a priority task or ask LIFE OS to draft today&apos;s
+                        schedule from your goals.
+                      </p>
+                      <div className="mt-4 flex gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setShowQuickAdd(true)}
+                          className="life-btn-primary inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold"
+                        >
+                          <Plus className="h-3.5 w-3.5" /> Add Task
+                        </button>
+                        <Link
+                          href="/chat"
+                          className="life-btn-ai inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold"
+                        >
+                          <Sparkles className="h-3.5 w-3.5" /> Plan with AI
+                        </Link>
+                      </div>
+                    </div>
+                  ) : (
+                    <ul className="space-y-2.5">
+                      <AnimatePresence initial={false}>
+                        {summary.todays_priorities.map((task) => {
+                          const busy = busyTaskId === task.id;
+                          const prio =
+                            PRIORITY_META[task.priority] ?? PRIORITY_META[3];
+                          return (
+                            <motion.li
+                              key={task.id}
+                              layout
+                              initial={{ opacity: 0, y: 6 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              exit={{ opacity: 0, x: -12 }}
+                              transition={{ duration: 0.2 }}
+                              className="group flex items-center justify-between gap-3 rounded-xl border border-white/[0.06] bg-white/[0.025] px-3.5 py-2.5 transition hover:border-white/[0.14] hover:bg-white/[0.05]"
+                            >
+                              <div className="flex min-w-0 items-start gap-3">
+                                <button
+                                  type="button"
+                                  disabled={busy}
+                                  onClick={() => void handleCompleteTask(task)}
+                                  title="Mark complete"
+                                  className="mt-0.5 text-zinc-500 transition hover:text-emerald-400 disabled:opacity-40"
+                                >
+                                  <CheckCircle2 className="h-4.5 w-4.5" />
+                                </button>
+                                <div className="min-w-0">
+                                  <p className="truncate text-sm font-medium text-zinc-100">
+                                    {task.title}
+                                  </p>
+                                  <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                                    <DomainBadge domain={task.life_domain} />
+                                    <span
+                                      className={`rounded-full border px-2 py-0.5 text-[10.5px] font-medium ${prio.badgeClass}`}
+                                    >
+                                      {prio.label}
+                                    </span>
+                                    {task.estimated_mins && (
+                                      <span className="inline-flex items-center gap-1 text-[11px] text-zinc-400">
+                                        <Clock className="h-3 w-3" />
+                                        {task.estimated_mins}m
+                                      </span>
+                                    )}
+                                    {task.postpone_count > 0 && (
+                                      <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[10.5px] font-medium text-amber-300">
+                                        Postponed {task.postpone_count}×
+                                      </span>
+                                    )}
+                                  </div>
+                                </div>
+                              </div>
+
+                              <button
+                                type="button"
+                                disabled={busy}
+                                onClick={() => void handlePostponeOneDay(task)}
+                                className="life-btn-ghost shrink-0 rounded-lg px-2.5 py-1 text-[11px] font-medium disabled:opacity-40"
+                              >
+                                +1d
+                              </button>
+                            </motion.li>
+                          );
+                        })}
+                      </AnimatePresence>
+                    </ul>
+                  )}
+                </MotionCard>
+
+                {/* Compact Side Column: Focus Status + Deadlines */}
+                <div className="space-y-5">
+                  <MotionCard index={2} className="p-6">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2.5">
+                        <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-sky-500/15 text-sky-400 ring-1 ring-sky-400/20">
+                          <Timer className="h-4 w-4" />
+                        </span>
+                        <h3 className="text-sm font-semibold text-white">
+                          Focus Session
+                        </h3>
+                      </div>
+                      <Link
+                        href="/focus"
+                        className="text-xs font-medium text-zinc-400 hover:text-white"
+                      >
+                        Open timer
+                      </Link>
+                    </div>
+
+                    {summary?.active_focus_session ? (
+                      <div className="mt-4 rounded-xl border border-emerald-400/30 bg-emerald-500/10 p-4">
+                        <DomainBadge
+                          domain={summary.active_focus_session.life_domain}
+                        />
+                        <p className="mt-2 text-sm font-semibold text-white">
+                          {summary.active_focus_session.subject}
+                        </p>
+                        <p className="mt-1 text-xs text-emerald-300">
+                          Target: {summary.active_focus_session.planned_mins} mins
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="mt-4 rounded-xl border border-white/[0.06] bg-white/[0.025] p-4">
+                        <p className="text-xs font-medium text-zinc-200">
+                          Ready for deep work
+                        </p>
+                        <p className="mt-1 text-xs leading-relaxed text-zinc-400">
+                          Start a timed session and log interruptions cleanly.
+                        </p>
+                        <Link
+                          href="/focus"
+                          className="life-btn-primary mt-3 inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-[11px] font-semibold"
+                        >
+                          Start Session <ArrowRight className="h-3 w-3" />
+                        </Link>
+                      </div>
+                    )}
+                  </MotionCard>
+
+                  <MotionCard index={3} className="p-6">
+                    <div className="mb-4 flex items-center gap-2.5">
+                      <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-500/15 text-amber-400 ring-1 ring-amber-400/20">
+                        <CalendarClock className="h-4 w-4" />
+                      </span>
+                      <h3 className="text-sm font-semibold text-white">
+                        Upcoming Deadlines
+                      </h3>
+                    </div>
+
+                    {!summary || summary.upcoming_deadlines.length === 0 ? (
+                      <p className="rounded-xl border border-white/[0.06] bg-white/[0.025] p-4 text-xs text-zinc-400">
+                        No deadlines in the next 7 days.
+                      </p>
+                    ) : (
+                      <ul className="space-y-2">
+                        {summary.upcoming_deadlines.slice(0, 5).map((task) => {
+                          const dl = formatDeadline(task.due_at);
+                          return (
+                            <li
+                              key={task.id}
+                              className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.06] bg-white/[0.025] px-3 py-2"
+                            >
+                              <span className="truncate text-xs font-medium text-zinc-100">
+                                {task.title}
+                              </span>
+                              <span
+                                className={`shrink-0 text-[11px] font-medium ${
+                                  dl.overdue ? "text-rose-400" : "text-zinc-400"
+                                }`}
+                              >
+                                {dl.label}
+                              </span>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    )}
+                  </MotionCard>
+                </div>
               </div>
-            ) : (
-              <p className="mt-4 rounded-xl border border-white/[0.08] bg-black/25 p-4 text-xs leading-relaxed text-zinc-300">
-                No briefings generated yet. Visit{" "}
-                <Link
-                  href="/analytics"
-                  className="font-medium text-indigo-300 underline underline-offset-4"
-                >
-                  Weekly Analytics
-                </Link>{" "}
-                to trigger your first Morning Briefing or Weekly Behavioural Review.
-              </p>
             )}
-          </section>
+
+            {activeTab === "pulse" && (
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+                <MotionCard index={0} className="p-6">
+                  <div className="mb-2 flex items-center justify-between">
+                    <div>
+                      <h3 className="text-sm font-semibold text-white">
+                        7-Day Focus Trend
+                      </h3>
+                      <p className="text-xs text-zinc-400">
+                        Deep-work minutes per day
+                      </p>
+                    </div>
+                    <Link
+                      href="/focus"
+                      className="text-xs font-medium text-sky-400 hover:text-sky-300"
+                    >
+                      Timer
+                    </Link>
+                  </div>
+                  <WeeklyFocusChart sessions={sessions} targetMins={focusTarget} />
+                </MotionCard>
+
+                <MotionCard index={1} className="p-6">
+                  <div className="mb-1 flex items-center justify-between">
+                    <div>
+                      <h3 className="text-sm font-semibold text-white">
+                        6-Domain Balance
+                      </h3>
+                      <p className="text-xs text-zinc-400">
+                        Momentum across all life areas
+                      </p>
+                    </div>
+                    <Link
+                      href="/goals"
+                      className="text-xs font-medium text-indigo-400 hover:text-indigo-300"
+                    >
+                      Goals
+                    </Link>
+                  </div>
+                  <SixDomainRadar
+                    goals={goals}
+                    tasks={allKnownTasks}
+                    sessions={sessions}
+                    habits={habits}
+                  />
+                </MotionCard>
+
+                <MotionCard index={2} className="p-6 md:col-span-2 lg:col-span-1">
+                  <div className="mb-4 flex items-center justify-between">
+                    <div className="flex items-center gap-2.5">
+                      <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400 ring-1 ring-emerald-400/20">
+                        <Flame className="h-4 w-4" />
+                      </span>
+                      <div>
+                        <h3 className="text-sm font-semibold text-white">
+                          Habit Consistency
+                        </h3>
+                        <p className="text-xs text-zinc-400">Last 28 days</p>
+                      </div>
+                    </div>
+                    <Link
+                      href="/habits"
+                      className="text-xs font-medium text-emerald-400 hover:text-emerald-300"
+                    >
+                      Log
+                    </Link>
+                  </div>
+                  <HabitHeatmap logs={habitLogs} />
+                </MotionCard>
+              </div>
+            )}
+
+            {activeTab === "briefing" && (
+              <div className="grid gap-5 lg:grid-cols-2">
+                <MotionCard index={0} className="p-6">
+                  <div className="mb-4 flex items-center justify-between">
+                    <div className="flex items-center gap-2.5">
+                      <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-violet-500/15 text-violet-400 ring-1 ring-violet-400/20">
+                        <Target className="h-4 w-4" />
+                      </span>
+                      <h3 className="text-sm font-semibold text-white">
+                        Active Goals
+                      </h3>
+                    </div>
+                    <Link
+                      href="/goals"
+                      className="text-xs font-medium text-zinc-400 hover:text-white"
+                    >
+                      All goals
+                    </Link>
+                  </div>
+
+                  {!summary || summary.active_goals.length === 0 ? (
+                    <div className="rounded-xl border border-white/[0.06] bg-white/[0.025] p-4">
+                      <p className="text-xs text-zinc-400">
+                        Define your semester, AI/ML, fitness, and spiritual goals.
+                      </p>
+                      <Link
+                        href="/goals"
+                        className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-indigo-300 underline underline-offset-4"
+                      >
+                        Add your first goal
+                      </Link>
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      {summary.active_goals.slice(0, 5).map((goal) => {
+                        const meta =
+                          LIFE_DOMAIN_META[goal.life_domain] ??
+                          LIFE_DOMAIN_META.productivity;
+                        return (
+                          <div key={goal.id}>
+                            <div className="flex items-center justify-between gap-2">
+                              <p className="truncate text-xs font-medium text-zinc-100">
+                                {goal.title}
+                              </p>
+                              <span className="shrink-0 text-[11px] font-semibold text-zinc-300">
+                                {goal.progress_pct}%
+                              </span>
+                            </div>
+                            <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/[0.08]">
+                              <motion.div
+                                initial={{ width: 0 }}
+                                animate={{ width: `${goal.progress_pct}%` }}
+                                transition={{
+                                  duration: 0.7,
+                                  ease: [0.22, 1, 0.36, 1],
+                                }}
+                                className="h-full rounded-full"
+                                style={{
+                                  backgroundColor: meta.color,
+                                  boxShadow: `0 0 10px ${meta.color}66`,
+                                }}
+                              />
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </MotionCard>
+
+                <MotionCard
+                  index={1}
+                  className="border-indigo-400/25 bg-gradient-to-br from-indigo-500/[0.12] via-[#0F1526]/90 to-violet-500/[0.10] p-6"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-500/20 text-indigo-300 ring-1 ring-indigo-400/30">
+                        <Sparkles className="h-4 w-4" />
+                      </span>
+                      <div>
+                        <h3 className="text-sm font-semibold text-white">
+                          AI Intelligence &amp; Briefings
+                        </h3>
+                        <p className="text-xs text-zinc-300">
+                          Morning plans, observations &amp; weekly reviews
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Link
+                        href="/analytics"
+                        className="life-btn-ghost px-3 py-1.5 text-xs font-medium"
+                      >
+                        Analytics
+                      </Link>
+                      <Link
+                        href="/chat"
+                        className="life-btn-ai px-3.5 py-1.5 text-xs font-semibold"
+                      >
+                        Open Chat
+                      </Link>
+                    </div>
+                  </div>
+
+                  {summary?.latest_briefing ? (
+                    <div className="mt-4 rounded-xl border border-white/[0.08] bg-black/25 p-4">
+                      <p className="text-xs font-semibold text-indigo-200">
+                        {summary.latest_briefing.title} ·{" "}
+                        {summary.latest_briefing.briefing_date}
+                      </p>
+                      <p className="mt-1.5 whitespace-pre-line text-xs leading-relaxed text-zinc-300">
+                        {summary.latest_briefing.content_markdown}
+                      </p>
+                    </div>
+                  ) : (
+                    <p className="mt-4 rounded-xl border border-white/[0.08] bg-black/25 p-4 text-xs leading-relaxed text-zinc-300">
+                      No briefings generated yet. Visit{" "}
+                      <Link
+                        href="/analytics"
+                        className="font-medium text-indigo-300 underline underline-offset-4"
+                      >
+                        Weekly Analytics
+                      </Link>{" "}
+                      to trigger your first Morning Briefing or Weekly Review.
+                    </p>
+                  )}
+                </MotionCard>
+              </div>
+            )}
+          </LayerStage>
         </div>
       )}
+
+      {/* Quick Task Slide-Over Drawer */}
+      <SlideOverDrawer
+        open={showQuickAdd}
+        onClose={() => setShowQuickAdd(false)}
+        title="Add Quick Task"
+        subtitle="Drop a concrete task directly into your priority flow."
+      >
+        <form onSubmit={handleQuickAdd} className="space-y-4">
+          <div>
+            <label className="mb-1.5 block text-xs font-medium text-zinc-300">
+              Task Title
+            </label>
+            <input
+              type="text"
+              required
+              autoFocus
+              value={quickTitle}
+              onChange={(e) => setQuickTitle(e.target.value)}
+              placeholder="What needs to move forward?"
+              className="life-input w-full px-3.5 py-2.5 text-sm"
+            />
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className="mb-1.5 block text-xs font-medium text-zinc-300">
+                Life Domain
+              </label>
+              <select
+                value={quickDomain}
+                onChange={(e) => setQuickDomain(e.target.value as LifeDomain)}
+                className="life-input w-full px-3 py-2 text-sm"
+              >
+                {LIFE_DOMAINS.map((d) => (
+                  <option key={d} value={d}>
+                    {LIFE_DOMAIN_META[d].label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="mb-1.5 block text-xs font-medium text-zinc-300">
+                Priority
+              </label>
+              <select
+                value={quickPriority}
+                onChange={(e) => setQuickPriority(Number(e.target.value))}
+                className="life-input w-full px-3 py-2 text-sm"
+              >
+                <option value={5}>Critical</option>
+                <option value={4}>High</option>
+                <option value={3}>Normal</option>
+                <option value={2}>Low</option>
+                <option value={1}>Optional</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className="mb-1.5 block text-xs font-medium text-zinc-300">
+                Estimated Minutes
+              </label>
+              <input
+                type="number"
+                min={5}
+                max={480}
+                value={quickMins}
+                onChange={(e) => setQuickMins(e.target.value)}
+                className="life-input w-full px-3 py-2 text-sm"
+              />
+            </div>
+
+            <div>
+              <label className="mb-1.5 block text-xs font-medium text-zinc-300">
+                Optional Deadline
+              </label>
+              <input
+                type="datetime-local"
+                value={quickDue}
+                onChange={(e) => setQuickDue(e.target.value)}
+                className="life-input w-full px-3 py-2 text-xs"
+              />
+            </div>
+          </div>
+
+          <div className="flex gap-2.5 pt-2">
+            <button
+              type="button"
+              onClick={() => setShowQuickAdd(false)}
+              className="life-btn-ghost flex-1 px-4 py-2.5 text-xs font-medium"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={savingTask}
+              className="life-btn-primary flex-1 px-4 py-2.5 text-xs font-semibold disabled:opacity-50"
+            >
+              {savingTask ? "Saving..." : "Save Task"}
+            </button>
+          </div>
+        </form>
+      </SlideOverDrawer>
     </AppShell>
   );
 }
