@@ -56,6 +56,23 @@ _TABLE_DEFAULTS: dict[str, dict[str, Any]] = {
         "arguments": {},
         "status": "pending",
     },
+    "focus_sessions": {
+        "status": "active",
+        "interruptions_count": 0,
+    },
+    "habits": {
+        "habit_type": "boolean",
+        "target_per_week": 7,
+        "is_active": True,
+        "metadata": {},
+    },
+    "habit_logs": {
+        "completed": True,
+        "metadata": {},
+    },
+    "reflections": {
+        "gratitude": [],
+    },
 }
 
 
@@ -169,7 +186,10 @@ class InMemorySupabaseClient:
             "projects": [],
             "tasks": [],
             "daily_plans": [],
+            "habits": [],
+            "habit_logs": [],
             "focus_sessions": [],
+            "reflections": [],
             "agent_runs": [],
             "agent_memories": [],
             "chat_threads": [],

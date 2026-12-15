@@ -7,11 +7,15 @@ from app.api.routes import (
     actions,
     chat,
     dashboard,
+    focus,
     goals,
+    habits,
     health,
+    memories,
     plans,
     profile,
     projects,
+    reflections,
     tasks,
 )
 from app.core.config import get_settings
@@ -23,7 +27,7 @@ def create_app() -> FastAPI:
 
     application = FastAPI(
         title="LIFE OS API",
-        version="0.2.0",
+        version="0.3.0",
         description="Personal AI life-management backend powered by FastAPI, Supabase, and Gemini.",
     )
 
@@ -44,6 +48,10 @@ def create_app() -> FastAPI:
     application.include_router(plans.router, prefix="/api/v1")
     application.include_router(chat.router, prefix="/api/v1")
     application.include_router(actions.router, prefix="/api/v1")
+    application.include_router(focus.router, prefix="/api/v1")
+    application.include_router(habits.router, prefix="/api/v1")
+    application.include_router(reflections.router, prefix="/api/v1")
+    application.include_router(memories.router, prefix="/api/v1")
 
     return application
 

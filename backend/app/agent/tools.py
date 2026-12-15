@@ -11,8 +11,18 @@ from supabase import Client
 
 from app.agent.approval import ALLOWLISTED_DELETE_TABLES, create_pending_action
 from app.schemas.agent import PendingActionResponse
-from app.schemas.common import LifeDomain, PlanStatus, TaskStatus
+from app.schemas.common import (
+    FocusStatus,
+    LifeDomain,
+    MemoryCategory,
+    MemoryStatus,
+    PlanStatus,
+    TaskStatus,
+)
+from app.schemas.focus import FocusSessionEnd, FocusSessionStart
+from app.schemas.habits import HabitLogCreate
 from app.schemas.plans import PlanBlock
+from app.schemas.reflections import ReflectionUpsert
 from app.schemas.tasks import TaskCreate, TaskUpdate
 
 
@@ -32,6 +42,11 @@ TOOL_TIERS: dict[str, ToolTier] = {
     "create_task": ToolTier.TIER_2_SAFE_WRITE,
     "update_task": ToolTier.TIER_2_SAFE_WRITE,
     "generate_daily_plan": ToolTier.TIER_2_SAFE_WRITE,
+    "start_focus_session": ToolTier.TIER_2_SAFE_WRITE,
+    "end_focus_session": ToolTier.TIER_2_SAFE_WRITE,
+    "log_habit": ToolTier.TIER_2_SAFE_WRITE,
+    "save_reflection": ToolTier.TIER_2_SAFE_WRITE,
+    "propose_memory": ToolTier.TIER_2_SAFE_WRITE,
     "approve_daily_plan": ToolTier.TIER_3_GATED,
     "propose_adjustment": ToolTier.TIER_3_GATED,
     "update_long_term_goal": ToolTier.TIER_3_GATED,
@@ -236,6 +251,172 @@ def tool_generate_daily_plan(
     }
 
 
+def tool_start_focus_session(db: Client, user_id: str, args: dict[str, Any]) -> dict[str, Any]:
+    """Start a deep-work focus session if none is currently active."""
+    active_res = (
+        db.table("focus_sessions")
+        .select("id,subject")
+        .eq("user_id", user_id)
+        .eq("status", FocusStatus.ACTIVE.value)
+        .limit(1)
+        .execute()
+    )
+    if active_res.data:
+        return {
+            "error": f"Focus session '{active_res.data[0].get('subject')}' is already active. End it first."
+        }
+
+    payload = FocusSessionStart.model_validate(args)
+    record = payload.model_dump(mode="json")
+    record["user_id"] = user_id
+    record["status"] = FocusStatus.ACTIVE.value
+    record["started_at"] = datetime.now(timezone.utc).isoformat()
+    res = db.table("focus_sessions").insert(record).execute()
+    return {"started_session": (res.data or [None])[0]}
+
+
+def tool_end_focus_session(db: Client, user_id: str, args: dict[str, Any]) -> dict[str, Any]:
+    """Complete or abandon a focus session; auto-resolves active session if session_id omitted."""
+    session_id = args.get("session_id")
+    if session_id:
+        existing_res = (
+            db.table("focus_sessions")
+            .select("*")
+            .eq("id", str(UUID(str(session_id))))
+            .eq("user_id", user_id)
+            .limit(1)
+            .execute()
+        )
+    else:
+        existing_res = (
+            db.table("focus_sessions")
+            .select("*")
+            .eq("user_id", user_id)
+            .eq("status", FocusStatus.ACTIVE.value)
+            .order("started_at", desc=True)
+            .limit(1)
+            .execute()
+        )
+
+    rows = existing_res.data or []
+    if not rows:
+        return {"error": "No matching active focus session found."}
+    existing = rows[0]
+    if existing.get("status") != FocusStatus.ACTIVE.value:
+        return {"error": f"Focus session is already '{existing.get('status')}'."}
+
+    end_payload = FocusSessionEnd.model_validate(
+        {k: v for k, v in args.items() if k != "session_id" and v is not None}
+    )
+    now = datetime.now(timezone.utc)
+    started = _parse_utc(existing["started_at"])
+    computed_mins = max(1, round((now - started).total_seconds() / 60))
+    actual_mins = (
+        end_payload.actual_mins if end_payload.actual_mins is not None else computed_mins
+    )
+
+    updates = {
+        "status": end_payload.status.value,
+        "ended_at": now.isoformat(),
+        "actual_mins": actual_mins,
+        "interruptions_count": end_payload.interruptions_count,
+        "interruption_notes": end_payload.interruption_notes,
+        "quality_rating": end_payload.quality_rating,
+    }
+    res = (
+        db.table("focus_sessions")
+        .update(updates)
+        .eq("id", existing["id"])
+        .eq("user_id", user_id)
+        .execute()
+    )
+    return {"ended_session": (res.data or [None])[0]}
+
+
+def tool_log_habit(db: Client, user_id: str, args: dict[str, Any]) -> dict[str, Any]:
+    """Record a daily habit check-in or structured wellness log."""
+    payload = HabitLogCreate.model_validate(args)
+    habit_check = (
+        db.table("habits")
+        .select("id,name")
+        .eq("id", str(payload.habit_id))
+        .eq("user_id", user_id)
+        .limit(1)
+        .execute()
+    )
+    if not (habit_check.data or []):
+        return {"error": f"Habit {payload.habit_id} not found."}
+
+    record = payload.model_dump(mode="json")
+    record["user_id"] = user_id
+    if record.get("logged_date") is None:
+        record["logged_date"] = datetime.now(timezone.utc).date().isoformat()
+    res = db.table("habit_logs").insert(record).execute()
+    return {
+        "habit_name": habit_check.data[0].get("name"),
+        "logged_entry": (res.data or [None])[0],
+    }
+
+
+def tool_save_reflection(db: Client, user_id: str, args: dict[str, Any]) -> dict[str, Any]:
+    """Save or update an evening reflection for a YYYY-MM-DD date."""
+    date_str = str(
+        args.get("reflection_date") or datetime.now(timezone.utc).date().isoformat()
+    )
+    payload = ReflectionUpsert.model_validate(
+        {k: v for k, v in args.items() if k != "reflection_date" and v is not None}
+    )
+    existing = (
+        db.table("reflections")
+        .select("id")
+        .eq("user_id", user_id)
+        .eq("reflection_date", date_str)
+        .limit(1)
+        .execute()
+    )
+    data = payload.model_dump(mode="json")
+    if existing.data:
+        res = (
+            db.table("reflections")
+            .update(data)
+            .eq("id", existing.data[0]["id"])
+            .eq("user_id", user_id)
+            .execute()
+        )
+    else:
+        res = (
+            db.table("reflections")
+            .insert({**data, "user_id": user_id, "reflection_date": date_str})
+            .execute()
+        )
+    return {"reflection": (res.data or [None])[0]}
+
+
+def tool_propose_memory(
+    db: Client, user_id: str, agent_run_id: str | None, args: dict[str, Any]
+) -> dict[str, Any]:
+    """Propose a structured long-term memory for user review and confirmation."""
+    category = MemoryCategory(str(args["category"])).value
+    content = str(args["content"]).strip()
+    if len(content) < 3:
+        return {"error": "Memory content must be at least 3 characters."}
+    provenance = str(args.get("provenance") or "agent_observation")
+    confidence = max(0.0, min(1.0, float(args.get("confidence", 0.75))))
+
+    record: dict[str, Any] = {
+        "user_id": user_id,
+        "category": category,
+        "content": content,
+        "provenance": provenance,
+        "source_run_id": agent_run_id,
+        "confidence": confidence,
+        "status": MemoryStatus.PROPOSED.value,
+        "metadata": {},
+    }
+    res = db.table("agent_memories").insert(record).execute()
+    return {"proposed_memory": (res.data or [None])[0]}
+
+
 def _prop(
     t: types.Type,
     desc: str,
@@ -347,6 +528,90 @@ GEMINI_TOOL_DECLARATIONS: list[types.FunctionDeclaration] = [
         ),
     ),
     types.FunctionDeclaration(
+        name="start_focus_session",
+        description="Start an active deep-work focus session.",
+        parameters=types.Schema(
+            type=types.Type.OBJECT,
+            properties={
+                "subject": _prop(types.Type.STRING, "Focus subject or study topic"),
+                "planned_mins": _prop(types.Type.INTEGER, "Planned duration in minutes (5-480)"),
+                "life_domain": _prop(types.Type.STRING, "Life domain", enum=_DOMAIN_ENUM),
+                "task_id": _prop(types.Type.STRING, "Optional task UUID"),
+            },
+            required=["subject", "planned_mins"],
+        ),
+    ),
+    types.FunctionDeclaration(
+        name="end_focus_session",
+        description="Complete or abandon the current (or specified) active focus session.",
+        parameters=types.Schema(
+            type=types.Type.OBJECT,
+            properties={
+                "session_id": _prop(types.Type.STRING, "Optional session UUID; omits to use active session"),
+                "status": _prop(types.Type.STRING, "Final status", enum=["completed", "abandoned"]),
+                "actual_mins": _prop(types.Type.INTEGER, "Optional duration override in minutes"),
+                "interruptions_count": _prop(types.Type.INTEGER, "Number of interruptions"),
+                "interruption_notes": _prop(types.Type.STRING, "Notes on what caused interruptions"),
+                "quality_rating": _prop(types.Type.INTEGER, "Self-rated focus quality 1..5"),
+            },
+        ),
+    ),
+    types.FunctionDeclaration(
+        name="log_habit",
+        description="Record a daily check-in or structured workout/reading/prayer log for a habit.",
+        parameters=types.Schema(
+            type=types.Type.OBJECT,
+            properties={
+                "habit_id": _prop(types.Type.STRING, "Habit UUID"),
+                "logged_date": _prop(types.Type.STRING, "Optional YYYY-MM-DD date (defaults to today)"),
+                "completed": _prop(types.Type.BOOLEAN, "Whether habit was completed"),
+                "value_numeric": _prop(types.Type.NUMBER, "Optional numeric metric (km, pages, mins)"),
+                "notes": _prop(types.Type.STRING, "Optional log notes"),
+                "metadata": types.Schema(type=types.Type.OBJECT, properties={}),
+            },
+            required=["habit_id"],
+        ),
+    ),
+    types.FunctionDeclaration(
+        name="save_reflection",
+        description="Save or update the user's evening reflection with gratitude and optional prayer reflection.",
+        parameters=types.Schema(
+            type=types.Type.OBJECT,
+            properties={
+                "reflection_date": _prop(types.Type.STRING, "Date YYYY-MM-DD (defaults to today)"),
+                "went_well": _prop(types.Type.STRING, "What went well today"),
+                "went_wrong": _prop(types.Type.STRING, "What went wrong or felt difficult"),
+                "learned": _prop(types.Type.STRING, "Key takeaway or lesson learned"),
+                "gratitude": types.Schema(
+                    type=types.Type.ARRAY,
+                    description="Up to 3 things the user is grateful for",
+                    items=_prop(types.Type.STRING, "Gratitude item"),
+                ),
+                "prayer_reflection": _prop(types.Type.STRING, "Optional spiritual/prayer reflection"),
+                "mood_score": _prop(types.Type.INTEGER, "Mood score 1..5"),
+                "ai_summary": _prop(types.Type.STRING, "Concise reflection synthesis"),
+            },
+        ),
+    ),
+    types.FunctionDeclaration(
+        name="propose_memory",
+        description="Propose a persistent structured memory (status='proposed') for user review in Settings & Memory.",
+        parameters=types.Schema(
+            type=types.Type.OBJECT,
+            properties={
+                "category": _prop(
+                    types.Type.STRING,
+                    "Memory category",
+                    enum=[c.value for c in MemoryCategory],
+                ),
+                "content": _prop(types.Type.STRING, "Concise factual or behavioral memory statement"),
+                "provenance": _prop(types.Type.STRING, "Where this observation came from"),
+                "confidence": _prop(types.Type.NUMBER, "Confidence score 0.0 to 1.0"),
+            },
+            required=["category", "content", "provenance"],
+        ),
+    ),
+    types.FunctionDeclaration(
         name="approve_daily_plan",
         description="Request user approval to mark a drafted daily plan as approved.",
         parameters=types.Schema(
@@ -443,6 +708,16 @@ class ToolExecutor:
                 return tool_update_task(self._db, self._user_id, args), None
             if tool_name == "generate_daily_plan":
                 return tool_generate_daily_plan(self._db, self._user_id, args), None
+            if tool_name == "start_focus_session":
+                return tool_start_focus_session(self._db, self._user_id, args), None
+            if tool_name == "end_focus_session":
+                return tool_end_focus_session(self._db, self._user_id, args), None
+            if tool_name == "log_habit":
+                return tool_log_habit(self._db, self._user_id, args), None
+            if tool_name == "save_reflection":
+                return tool_save_reflection(self._db, self._user_id, args), None
+            if tool_name == "propose_memory":
+                return tool_propose_memory(self._db, self._user_id, self._agent_run_id, args), None
         except (APIError, ValueError, KeyError) as exc:
             return {"error": str(exc)}, None
 

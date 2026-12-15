@@ -131,3 +131,71 @@ def test_tier3_actions_never_mutate_before_approval(fake_db, test_user_id) -> No
     rejected = reject_pending_action(fake_db, uid, UUID(str(plan_pending.id)))
     assert rejected.status.value == "rejected"
     assert fake_db.tables["daily_plans"][0]["status"] == "draft"
+
+
+def test_phase3_agent_tools_focus_habit_reflection_and_propose_memory(
+    fake_db, test_user_id
+) -> None:
+    """Verify start/end focus auto-resolution, habit logging, reflection save, and propose_memory."""
+    uid = str(test_user_id)
+    run_id = str(uuid4())
+    habit_id = str(uuid4())
+    fake_db.tables["habits"].append(
+        {
+            "id": habit_id,
+            "user_id": uid,
+            "life_domain": "personal_dev",
+            "name": "Technical reading",
+            "habit_type": "reading",
+            "target_per_week": 5,
+            "is_active": True,
+            "metadata": {},
+        }
+    )
+
+    executor = ToolExecutor(fake_db, uid, agent_run_id=run_id)
+
+    started, _ = executor.execute(
+        "start_focus_session",
+        {"subject": "Read LoRA paper", "planned_mins": 40, "life_domain": "learning_career"},
+    )
+    assert started["started_session"]["status"] == "active"
+
+    # End without passing session_id -> auto-resolves active session
+    ended, _ = executor.execute(
+        "end_focus_session",
+        {"interruptions_count": 0, "quality_rating": 5},
+    )
+    assert ended["ended_session"]["status"] == "completed"
+    assert ended["ended_session"]["actual_mins"] >= 1
+
+    logged, _ = executor.execute(
+        "log_habit",
+        {"habit_id": habit_id, "value_numeric": 25, "notes": "Read 25 pages"},
+    )
+    assert logged["habit_name"] == "Technical reading"
+    assert logged["logged_entry"]["value_numeric"] == 25
+
+    reflected, _ = executor.execute(
+        "save_reflection",
+        {
+            "reflection_date": "2026-12-15",
+            "went_well": "Completed paper reading",
+            "gratitude": ["Focus", "Health", "Family"],
+            "mood_score": 5,
+        },
+    )
+    assert reflected["reflection"]["mood_score"] == 5
+
+    mem_res, _ = executor.execute(
+        "propose_memory",
+        {
+            "category": "preference",
+            "content": "Reads ML papers best in 40-minute blocks",
+            "provenance": "focus_session:2026-12-15",
+            "confidence": 0.85,
+        },
+    )
+    proposed = mem_res["proposed_memory"]
+    assert proposed["status"] == "proposed"
+    assert proposed["source_run_id"] == run_id

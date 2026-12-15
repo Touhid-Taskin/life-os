@@ -50,9 +50,14 @@ Current Stage: **Phase 3 — Focus Manager, Habits & Wellness, Reflection Journa
   - Built interactive **Daily Planner** (`/planner`) with date navigation, anti-overload capacity meter, 1-click task scheduling, and draft/approve workflow
   - Verified `npm run typecheck` (0 errors), `npm run build` (14/14 routes), and backend `pytest -v` (23 passed)
 
+- [x] **Phase 3, Step 1 — Focus, Habits, Reflections & Memory Backend APIs + Agent Tools**
+  - Added schemas & REST routes for `/api/v1/focus` (session start/end + deterministic stats), `/api/v1/habits` (CRUD + structured logs + 7-day consistency/streaks), `/api/v1/reflections`, and `/api/v1/memories`
+  - Registered 5 new Gemini tools (`start_focus_session`, `end_focus_session`, `log_habit`, `save_reflection`, `propose_memory`) bringing total tool declarations to 16
+  - Added tests (`test_focus.py`, `test_habits.py`, `test_reflections.py`, `test_memories.py`, `test_agent_tools.py`): `pytest -v` (**28 passed**)
+
 ## Up Next
 
-- [ ] **Phase 3 — Focus Tracker, Habits & Wellness, Reflection Journal & Persistent Memory Management**
+- [ ] **Phase 3, Step 2 — Frontend Focus Tracker, Habits & Wellness, Reflection Journal & Memory Inspector**
 
 ## Later Phases
 

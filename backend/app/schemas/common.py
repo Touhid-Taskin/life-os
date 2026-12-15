@@ -77,6 +77,40 @@ class ActionStatus(str, Enum):
     FAILED = "failed"
 
 
+class HabitType(str, Enum):
+    """Tracking modality for a recurring habit."""
+
+    BOOLEAN = "boolean"
+    DURATION = "duration"
+    WORKOUT = "workout"
+    PRAYER = "prayer"
+    READING = "reading"
+
+
+class FocusStatus(str, Enum):
+    """Execution status of a deep-work focus session."""
+
+    ACTIVE = "active"
+    COMPLETED = "completed"
+    ABANDONED = "abandoned"
+
+
+class MemoryCategory(str, Enum):
+    """Structured long-term memory bucket."""
+
+    PREFERENCE = "preference"
+    GOAL_CONTEXT = "goal_context"
+    BEHAVIORAL_OBSERVATION = "behavioral_observation"
+
+
+class MemoryStatus(str, Enum):
+    """Validation status of an agent memory."""
+
+    PROPOSED = "proposed"
+    CONFIRMED = "confirmed"
+    ARCHIVED = "archived"
+
+
 class HealthResponse(BaseModel):
     """Non-sensitive service readiness response."""
 
