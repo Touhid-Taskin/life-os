@@ -16,26 +16,33 @@ LIFE OS is a full-stack, semi-autonomous personal AI system designed to connect 
 - **AI Engine:** Gemini API (`google-genai`) with backend-executed function calling
 - **Database & Auth:** Supabase PostgreSQL (with Row Level Security) & Supabase Auth
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full design, [docs/DATABASE.md](docs/DATABASE.md) for the schema guide, and [docs/PROGRESS.md](docs/PROGRESS.md) for our module-by-module build log.
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the technical design, [docs/DATABASE.md](docs/DATABASE.md) for the 15-table PostgreSQL + RLS schema guide, [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for Vercel + Render/Railway deployment, and [docs/PROGRESS.md](docs/PROGRESS.md) for the completed build log.
+
+## Implemented Capabilities
+
+- **10 Responsive Web Pages:** Dashboard (`/`), AI Chat (`/chat` with SSE streaming & HITL approval cards), Daily Planner (`/planner`), Goals & Projects (`/goals`), Focus Tracker (`/focus`), Habits & Wellness (`/habits`), Reflection Journal (`/reflections`), Learning Roadmap (`/roadmap`), Weekly Analytics & Briefings (`/analytics`), and Settings & Persistent Memory (`/settings`).
+- **18 Backend-Executed Gemini Tools:** Context/goal/task/plan reads, task & plan generation, focus sessions, habit logging, reflection saving, memory proposals, activity/weekly analytics, and Tier 3 HITL-gated mutations (`approve_daily_plan`, `update_long_term_goal`, `delete_record`, `propose_adjustment`).
+- **Deterministic Behavioural Intelligence:** Python-computed postponement patterns, week-over-week focus shifts, habit trajectories, morning consistency, and explicit separation of **Observed Facts**, **Tentative Hypotheses**, and **7-Day Experiments**.
+- **Automated Background Workflows:** Timezone-aware, idempotent APScheduler jobs for Morning Briefing, Evening Reflection Check-In, and Weekly Behavioural Review.
 
 ## Project Structure
 
 ```text
 life-os/
-├── docs/                        # Architecture, schema docs, and build progress
+├── docs/                        # Architecture, database, deployment, and build progress
 ├── supabase/
-│   └── migrations/              # Versioned PostgreSQL + RLS migrations
-├── backend/                     # FastAPI API, Gemini agent, analytics & scheduler
-└── frontend/                    # Next.js web application
+│   └── migrations/              # 0001_initial_schema.sql & 0002_supabase_grants.sql
+├── backend/                     # FastAPI API, Gemini agent, analytics, APScheduler, Dockerfile
+└── frontend/                    # Next.js 15 App Router web application & vercel.json
 ```
 
-## Phase Roadmap
+## Phase Status
 
-- **Phase 1:** Project setup, database schema & RLS, authentication, core CRUD & dashboard
-- **Phase 2:** Gemini agent orchestrator, typed tools, approval gate, AI Chat & Daily Planner
-- **Phase 3:** Focus tracker, habits & wellness, evening reflections & memory management
-- **Phase 4:** Learning roadmap, behavioral analytics engine & scheduled briefings
-- **Phase 5:** Automated testing, security hardening & deployment
+- [x] **Phase 1:** Project setup, 15-table PostgreSQL schema + RLS, auth, core CRUD & Dashboard v1
+- [x] **Phase 2:** Gemini orchestrator, 11 core tools, Tier 3 HITL gate, streaming AI Chat & Daily Planner
+- [x] **Phase 3:** Focus Tracker, Habits & Wellness, Reflection Journal & Persistent Memory Manager
+- [x] **Phase 4:** Behavioural Analytics Engine, Learning Roadmap & APScheduler Automated Workflows
+- [x] **Phase 5:** Security headers, sliding-window rate limits, Gemini retries, deployment configs & E2E verification
 
 ## Setup (Local Development)
 

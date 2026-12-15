@@ -23,6 +23,10 @@ from app.api.routes import (
     tasks,
 )
 from app.core.config import get_settings
+from app.core.security import (
+    SecurityAndRateLimitMiddleware,
+    SlidingWindowRateLimiter,
+)
 from app.scheduler.runner import LifeOSScheduler
 
 
@@ -41,11 +45,23 @@ def create_app() -> FastAPI:
 
     application = FastAPI(
         title="LIFE OS API",
-        version="0.4.0",
+        version="1.0.0",
         description="Personal AI life-management backend powered by FastAPI, Supabase, and Gemini.",
         lifespan=lifespan,
     )
 
+    rate_limiter = SlidingWindowRateLimiter(
+        general_limit=settings.rate_limit_general_per_min,
+        ai_limit=settings.rate_limit_ai_per_min,
+    )
+    application.state.rate_limiter = rate_limiter
+
+    # Register security/rate-limit inside CORSMiddleware so 429s still receive CORS headers.
+    application.add_middleware(
+        SecurityAndRateLimitMiddleware,
+        limiter=rate_limiter,
+        enabled=settings.rate_limit_enabled,
+    )
     application.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,

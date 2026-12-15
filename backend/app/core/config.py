@@ -25,6 +25,10 @@ class Settings(BaseSettings):
     frontend_url: str = "http://localhost:3000"
     environment: str = "development"
 
+    rate_limit_enabled: bool = True
+    rate_limit_general_per_min: int = 120
+    rate_limit_ai_per_min: int = 20
+
     @property
     def is_supabase_configured(self) -> bool:
         """Return True when public Supabase URL and anon key are configured."""

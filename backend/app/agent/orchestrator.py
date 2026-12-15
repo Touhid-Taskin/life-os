@@ -150,23 +150,30 @@ class LifeOSAgentOrchestrator:
             tools=[types.Tool(function_declarations=GEMINI_TOOL_DECLARATIONS)],
             temperature=0.3,
         )
-        try:
-            return client.models.generate_content(
-                model=model_name,
-                contents=contents,
-                config=config,
-            )
-        except genai_errors.APIError as exc:
-            code = getattr(exc, "code", None)
-            if code == 429:
+        transient_codes = {500, 502, 503, 504}
+        max_attempts = 3
+
+        for attempt in range(max_attempts):
+            try:
+                return client.models.generate_content(
+                    model=model_name,
+                    contents=contents,
+                    config=config,
+                )
+            except genai_errors.APIError as exc:
+                code = getattr(exc, "code", None)
+                if code == 429:
+                    raise HTTPException(
+                        status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                        detail="Gemini API rate limit reached. Please try again in a moment.",
+                    ) from exc
+                if code in transient_codes and attempt < max_attempts - 1:
+                    time.sleep(0.4 * (2**attempt))
+                    continue
                 raise HTTPException(
-                    status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-                    detail="Gemini API rate limit reached. Please try again in a moment.",
+                    status_code=status.HTTP_502_BAD_GATEWAY,
+                    detail=f"Gemini API error ({code or 'unknown'}): {exc}",
                 ) from exc
-            raise HTTPException(
-                status_code=status.HTTP_502_BAD_GATEWAY,
-                detail=f"Gemini API error ({code or 'unknown'}): {exc}",
-            ) from exc
 
     def _create_agent_run(self, model_name: str, input_summary: str) -> str:
         run_id = str(uuid4())
