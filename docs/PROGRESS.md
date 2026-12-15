@@ -17,9 +17,14 @@ Current Stage: **Phase 1 — Foundation, Auth, Database & Dashboard Shell**
   - Built `/health` and `/api/v1/me` (`GET`, `PATCH`) with Pydantic + `ZoneInfo` validation
   - Added offline `pytest` unit & API tests for health, JWT auth, and profile endpoints
 
+- [x] **Phase 1, Step 2b — Live Supabase Project, Schema & Grants Verified**
+  - Provisioned Supabase project `life-os` (`skgjdmcpllziuvxwslrj`, `ap-south-1`, Free plan)
+  - Applied `0001_initial_schema.sql` (15 public tables verified) and `0002_supabase_grants.sql` (least-privilege grants; `anon` blocked)
+  - Configured local gitignored `backend/.env` and `frontend/.env.local`
+  - Verified live `service_role` queries, `anon` `42501` blocks, and `ES256` JWKS endpoint (`200 OK`)
+
 ## Up Next
 
-- [ ] **Phase 1, Step 2b — Apply SQL Migration to Live Supabase Project** *(pending user Supabase URL & keys in `backend/.env`)*
 - [ ] **Phase 1, Step 3 — Core CRUD Endpoints (Goals, Projects, Tasks)**
 - [ ] **Phase 1, Step 4 — Next.js Frontend, Supabase Auth & Dashboard v1**
 

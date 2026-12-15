@@ -1,11 +1,13 @@
 # LIFE OS — Database Schema & RLS Guide
 
-Migration file: [0001_initial_schema.sql](../supabase/migrations/0001_initial_schema.sql)
+Migration files:
+- [0001_initial_schema.sql](../supabase/migrations/0001_initial_schema.sql) — Enums, 15 tables, indexes, triggers, and RLS policies
+- [0002_supabase_grants.sql](../supabase/migrations/0002_supabase_grants.sql) — Least-privilege table/sequence `GRANT` statements (`authenticated`, `service_role`; zero `anon` access)
 
 ## 1. Design Principles
 
 - **UUID primary keys** (`gen_random_uuid()`) across all tables.
-- **Multi-tenant isolation:** Every personal table has `user_id` referencing `auth.users(id)` and Row Level Security (`ENABLE ROW LEVEL SECURITY`).
+- **Two-layer PostgreSQL security (`GRANT` + RLS):** Layer 1 (`0002_supabase_grants.sql`) grants schema/table access only to `authenticated` (with `DELETE` revoked on `profiles`) and `service_role`, leaving `anon` completely blocked (`42501`). Layer 2 (`0001_initial_schema.sql`) enforces Row Level Security (`ENABLE ROW LEVEL SECURITY`) on every personal table.
 - **Fast RLS checks:** Policies use `(SELECT auth.uid()) = user_id` so PostgreSQL caches the `auth.uid()` result once per query instead of re-evaluating it for every row.
 - **Domain modeling without table bloat:** Instead of creating separate tables for courses, runs, workouts, papers, and prayers, core tables share a `life_domain` enum (`academics`, `learning_career`, `physical_health`, `personal_dev`, `spiritual`, `productivity`) paired with a structured `metadata JSONB` column validated by Pydantic in FastAPI.
 
