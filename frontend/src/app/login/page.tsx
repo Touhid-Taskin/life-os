@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 
+import { LifeOSMark } from "@/components/AppShell";
 import { getSupabaseBrowserClient } from "@/lib/supabase";
 
 export default function LoginPage() {
@@ -56,21 +57,59 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#F7F6F3] px-4 py-12">
-      <div className="w-full max-w-md rounded-3xl border border-[#1C1917]/8 bg-white p-8 shadow-[0_4px_24px_rgba(28,25,23,0.05)]">
-        <div className="mb-7">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#78716C]">
-            Personal AI Life System
-          </p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[#1C1917]">
-            {mode === "signin" ? "Welcome back to LIFE OS" : "Create your LIFE OS account"}
-          </h1>
-          <p className="mt-1.5 text-sm text-[#78716C]">
-            {mode === "signin"
-              ? "Sign in to review today's priorities and goals."
-              : "Connect your long-term goals to calm daily execution."}
-          </p>
+    <div className="flex min-h-screen items-center justify-center bg-[#F5F4F0] px-4 py-12">
+      <div className="life-card w-full max-w-md rounded-3xl p-8">
+        <div className="mb-6 flex items-center gap-3">
+          <LifeOSMark />
+          <div>
+            <p className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#78716C]">
+              Personal AI Life System
+            </p>
+            <h1 className="text-xl font-semibold tracking-tight text-[#1C1917]">
+              LIFE OS
+            </h1>
+          </div>
         </div>
+
+        {/* Apple-style segmented switcher */}
+        <div className="mb-6 grid grid-cols-2 rounded-xl bg-[#F1EFEA] p-1">
+          <button
+            type="button"
+            onClick={() => {
+              setMode("signin");
+              setError(null);
+              setNotice(null);
+            }}
+            className={`rounded-lg py-1.5 text-xs font-semibold transition ${
+              mode === "signin"
+                ? "bg-white text-[#1C1917] shadow-xs"
+                : "text-[#78716C] hover:text-[#1C1917]"
+            }`}
+          >
+            Sign in
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setMode("signup");
+              setError(null);
+              setNotice(null);
+            }}
+            className={`rounded-lg py-1.5 text-xs font-semibold transition ${
+              mode === "signup"
+                ? "bg-white text-[#1C1917] shadow-xs"
+                : "text-[#78716C] hover:text-[#1C1917]"
+            }`}
+          >
+            Create account
+          </button>
+        </div>
+
+        <p className="mb-5 text-xs leading-relaxed text-[#78716C]">
+          {mode === "signin"
+            ? "Sign in to review today's priorities, deep-work sessions, and goals."
+            : "Connect your long-term goals to calm, deliberate daily execution."}
+        </p>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {mode === "signup" && (
@@ -82,8 +121,8 @@ export default function LoginPage() {
                 type="text"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                placeholder="e.g., Arif"
-                className="w-full rounded-xl border border-[#1C1917]/12 bg-[#FAF9F6] px-3.5 py-2.5 text-sm text-[#1C1917] outline-none transition focus:border-[#1C1917]"
+                placeholder="e.g., Taskin"
+                className="w-full rounded-xl border border-[#1C1917]/12 bg-[#FAF9F6] px-3.5 py-2.5 text-sm text-[#1C1917] outline-none transition focus:border-[#1C1917] focus:bg-white"
               />
             </div>
           )}
@@ -98,7 +137,7 @@ export default function LoginPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@university.edu"
-              className="w-full rounded-xl border border-[#1C1917]/12 bg-[#FAF9F6] px-3.5 py-2.5 text-sm text-[#1C1917] outline-none transition focus:border-[#1C1917]"
+              className="w-full rounded-xl border border-[#1C1917]/12 bg-[#FAF9F6] px-3.5 py-2.5 text-sm text-[#1C1917] outline-none transition focus:border-[#1C1917] focus:bg-white"
             />
           </div>
 
@@ -113,7 +152,7 @@ export default function LoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="At least 6 characters"
-              className="w-full rounded-xl border border-[#1C1917]/12 bg-[#FAF9F6] px-3.5 py-2.5 text-sm text-[#1C1917] outline-none transition focus:border-[#1C1917]"
+              className="w-full rounded-xl border border-[#1C1917]/12 bg-[#FAF9F6] px-3.5 py-2.5 text-sm text-[#1C1917] outline-none transition focus:border-[#1C1917] focus:bg-white"
             />
           </div>
 
@@ -132,7 +171,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full rounded-xl bg-[#1C1917] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#292524] disabled:opacity-50"
+            className="w-full rounded-xl bg-[#1C1917] px-4 py-2.5 text-sm font-medium text-white shadow-xs transition hover:bg-[#292524] disabled:opacity-50"
           >
             {submitting
               ? "Please wait..."
@@ -141,40 +180,6 @@ export default function LoginPage() {
                 : "Create account"}
           </button>
         </form>
-
-        <div className="mt-6 border-t border-[#1C1917]/8 pt-5 text-center text-xs text-[#78716C]">
-          {mode === "signin" ? (
-            <>
-              New to LIFE OS?{" "}
-              <button
-                type="button"
-                onClick={() => {
-                  setMode("signup");
-                  setError(null);
-                  setNotice(null);
-                }}
-                className="font-medium text-[#1C1917] underline underline-offset-4"
-              >
-                Create an account
-              </button>
-            </>
-          ) : (
-            <>
-              Already have an account?{" "}
-              <button
-                type="button"
-                onClick={() => {
-                  setMode("signin");
-                  setError(null);
-                  setNotice(null);
-                }}
-                className="font-medium text-[#1C1917] underline underline-offset-4"
-              >
-                Sign in
-              </button>
-            </>
-          )}
-        </div>
       </div>
     </div>
   );
