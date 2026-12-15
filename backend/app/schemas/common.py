@@ -15,6 +15,50 @@ class LifeDomain(str, Enum):
     PRODUCTIVITY = "productivity"
 
 
+class GoalHorizon(str, Enum):
+    """Time horizon for a goal."""
+
+    LONG_TERM = "long_term"
+    QUARTERLY = "quarterly"
+    MONTHLY = "monthly"
+
+
+class GoalStatus(str, Enum):
+    """Lifecycle status of a goal."""
+
+    ACTIVE = "active"
+    PAUSED = "paused"
+    COMPLETED = "completed"
+    ARCHIVED = "archived"
+
+
+class ProjectType(str, Enum):
+    """Category of project across the six life domains."""
+
+    COURSE = "course"
+    ENGINEERING = "engineering"
+    RESEARCH_PAPER = "research_paper"
+    PERSONAL = "personal"
+
+
+class ProjectStatus(str, Enum):
+    """Lifecycle status of a project."""
+
+    ACTIVE = "active"
+    PAUSED = "paused"
+    COMPLETED = "completed"
+    ARCHIVED = "archived"
+
+
+class TaskStatus(str, Enum):
+    """Execution status of a task."""
+
+    TODO = "todo"
+    IN_PROGRESS = "in_progress"
+    DONE = "done"
+    CANCELLED = "cancelled"
+
+
 class HealthResponse(BaseModel):
     """Non-sensitive service readiness response."""
 

@@ -23,9 +23,14 @@ Current Stage: **Phase 1 — Foundation, Auth, Database & Dashboard Shell**
   - Configured local gitignored `backend/.env` and `frontend/.env.local`
   - Verified live `service_role` queries, `anon` `42501` blocks, and `ES256` JWKS endpoint (`200 OK`)
 
+- [x] **Phase 1, Step 3 — Core CRUD API & Dashboard Summary Endpoint**
+  - Added Pydantic schemas and PostgREST error mapper (`app/db/errors.py`)
+  - Built full CRUD routers for `/api/v1/goals`, `/api/v1/projects`, and `/api/v1/tasks` (including automatic `completed_at` and `postpone_count` + `postpone_history` tracking)
+  - Built deterministic `/api/v1/dashboard/summary` endpoint
+  - Added shared `InMemorySupabaseClient` test fixture and API tests (`pytest -v`: 18 passed)
+
 ## Up Next
 
-- [ ] **Phase 1, Step 3 — Core CRUD Endpoints (Goals, Projects, Tasks)**
 - [ ] **Phase 1, Step 4 — Next.js Frontend, Supabase Auth & Dashboard v1**
 
 ## Later Phases

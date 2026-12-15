@@ -3,7 +3,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.routes import health, profile
+from app.api.routes import dashboard, goals, health, profile, projects, tasks
 from app.core.config import get_settings
 
 
@@ -27,6 +27,10 @@ def create_app() -> FastAPI:
 
     application.include_router(health.router)
     application.include_router(profile.router, prefix="/api/v1")
+    application.include_router(goals.router, prefix="/api/v1")
+    application.include_router(projects.router, prefix="/api/v1")
+    application.include_router(tasks.router, prefix="/api/v1")
+    application.include_router(dashboard.router, prefix="/api/v1")
 
     return application
 
