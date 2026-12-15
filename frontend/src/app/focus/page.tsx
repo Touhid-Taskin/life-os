@@ -13,6 +13,7 @@ import {
 import { AppShell } from "@/components/AppShell";
 import { useAuth } from "@/components/AuthProvider";
 import { DomainBadge } from "@/components/DomainBadge";
+import { WeeklyFocusChart } from "@/components/charts/LifeCharts";
 import {
   endFocusSession,
   getFocusStats,
@@ -44,13 +45,11 @@ export default function FocusPage() {
   const [pendingTasks, setPendingTasks] = useState<Task[]>([]);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
 
-  // Start session form
   const [subject, setSubject] = useState("");
   const [domain, setDomain] = useState<LifeDomain>("academics");
   const [plannedMins, setPlannedMins] = useState(45);
   const [selectedTaskId, setSelectedTaskId] = useState("");
 
-  // Active session end controls
   const [interruptions, setInterruptions] = useState(0);
   const [interruptionNotes, setInterruptionNotes] = useState("");
   const [qualityRating, setQualityRating] = useState<number>(4);
@@ -87,7 +86,6 @@ export default function FocusPage() {
     }
   }, [authLoading, loadData, user]);
 
-  // Refresh-safe timer derived from server started_at
   const activeSession = stats?.active_session ?? null;
   useEffect(() => {
     if (!activeSession) {
@@ -177,7 +175,7 @@ export default function FocusPage() {
       subtitle="Deep-work session timer, interruption tracking, and weekly focus volume"
     >
       {error && (
-        <div className="mb-5 flex items-center gap-2 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700">
+        <div className="mb-5 flex items-center gap-2 rounded-2xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs text-rose-300">
           <AlertCircle className="h-4 w-4 shrink-0" />
           <span>{error}</span>
         </div>
@@ -185,32 +183,32 @@ export default function FocusPage() {
 
       {/* 7-Day Stats Strip */}
       <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-2xl border border-[#1C1917]/8 bg-white p-5 shadow-[0_1px_2px_rgba(28,25,23,0.04)]">
-          <p className="text-xs text-[#78716C]">Today Deep Work</p>
-          <p className="mt-1 text-2xl font-semibold text-[#1C1917]">
+        <div className="life-card rounded-2xl p-5">
+          <p className="text-xs text-zinc-400">Today Deep Work</p>
+          <p className="mt-1 text-2xl font-semibold text-white">
             {stats?.today_mins ?? 0} mins
           </p>
         </div>
-        <div className="rounded-2xl border border-[#1C1917]/8 bg-white p-5 shadow-[0_1px_2px_rgba(28,25,23,0.04)]">
-          <p className="text-xs text-[#78716C]">Last 7 Days</p>
-          <p className="mt-1 text-2xl font-semibold text-[#1C1917]">
+        <div className="life-card rounded-2xl p-5">
+          <p className="text-xs text-zinc-400">Last 7 Days</p>
+          <p className="mt-1 text-2xl font-semibold text-sky-300">
             {stats?.week_mins ?? 0} mins
           </p>
         </div>
-        <div className="rounded-2xl border border-[#1C1917]/8 bg-white p-5 shadow-[0_1px_2px_rgba(28,25,23,0.04)]">
-          <p className="text-xs text-[#78716C]">Sessions (7d)</p>
-          <p className="mt-1 text-2xl font-semibold text-[#1C1917]">
+        <div className="life-card rounded-2xl p-5">
+          <p className="text-xs text-zinc-400">Sessions (7d)</p>
+          <p className="mt-1 text-2xl font-semibold text-white">
             {stats?.sessions_completed_7d ?? 0}{" "}
-            <span className="text-xs font-normal text-[#78716C]">
+            <span className="text-xs font-normal text-zinc-400">
               done · {stats?.sessions_abandoned_7d ?? 0} abandoned
             </span>
           </p>
         </div>
-        <div className="rounded-2xl border border-[#1C1917]/8 bg-white p-5 shadow-[0_1px_2px_rgba(28,25,23,0.04)]">
-          <p className="text-xs text-[#78716C]">Interruptions (7d)</p>
-          <p className="mt-1 text-2xl font-semibold text-[#1C1917]">
+        <div className="life-card rounded-2xl p-5">
+          <p className="text-xs text-zinc-400">Interruptions (7d)</p>
+          <p className="mt-1 text-2xl font-semibold text-white">
             {stats?.total_interruptions_7d ?? 0}{" "}
-            <span className="text-xs font-normal text-[#78716C]">
+            <span className="text-xs font-normal text-zinc-400">
               avg {stats?.avg_session_mins_7d ?? 0}m/session
             </span>
           </p>
@@ -219,31 +217,31 @@ export default function FocusPage() {
 
       <div className="grid gap-6 lg:grid-cols-5">
         {/* Timer / Start Card (3 cols) */}
-        <section className="rounded-2xl border border-[#1C1917]/8 bg-white p-6 shadow-[0_1px_2px_rgba(28,25,23,0.04)] lg:col-span-3">
+        <section className="life-card rounded-2xl p-6 lg:col-span-3">
           {activeSession ? (
             <div>
               <div className="flex items-center justify-between gap-2">
                 <DomainBadge domain={activeSession.life_domain} />
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-800">
-                  <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-600" />
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-xs font-medium text-emerald-300">
+                  <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
                   Session Active
                 </span>
               </div>
 
-              <h3 className="mt-4 text-xl font-semibold text-[#1C1917]">
+              <h3 className="mt-4 text-xl font-semibold text-white">
                 {activeSession.subject}
               </h3>
 
-              <div className="mt-6 rounded-2xl bg-[#FAF9F6] p-6 text-center">
-                <p className="font-mono text-5xl font-semibold tracking-tight text-[#1C1917]">
+              <div className="mt-6 rounded-2xl border border-white/[0.08] bg-black/30 p-6 text-center">
+                <p className="font-mono text-5xl font-semibold tracking-tight text-white">
                   {formatElapsed(elapsedSeconds)}
                 </p>
-                <p className="mt-2 text-xs text-[#78716C]">
+                <p className="mt-2 text-xs text-zinc-400">
                   Target: {activeSession.planned_mins} minutes
                 </p>
-                <div className="mt-4 h-2 overflow-hidden rounded-full bg-[#E7E5E4]">
+                <div className="mt-4 h-2 overflow-hidden rounded-full bg-white/[0.08]">
                   <div
-                    className="h-full rounded-full bg-[#1C1917] transition-all duration-500"
+                    className="h-full rounded-full bg-gradient-to-r from-sky-400 to-indigo-500 shadow-[0_0_16px_rgba(56,189,248,0.5)] transition-all duration-500"
                     style={{ width: `${progressPct}%` }}
                   />
                 </div>
@@ -251,22 +249,20 @@ export default function FocusPage() {
 
               <div className="mt-5 grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-[#44403C]">
+                  <label className="mb-1.5 block text-xs font-medium text-zinc-300">
                     Interruptions
                   </label>
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setInterruptions((c) => c + 1)}
-                      className="rounded-xl border border-[#1C1917]/12 bg-[#FAF9F6] px-3 py-2 text-xs font-medium text-[#1C1917] hover:bg-stone-100"
-                    >
-                      +1 Interruption ({interruptions})
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setInterruptions((c) => c + 1)}
+                    className="life-btn-ghost rounded-xl px-3 py-2 text-xs font-medium"
+                  >
+                    +1 Interruption ({interruptions})
+                  </button>
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-[#44403C]">
+                  <label className="mb-1.5 block text-xs font-medium text-zinc-300">
                     Focus Quality (1–5)
                   </label>
                   <div className="flex gap-1.5">
@@ -275,10 +271,10 @@ export default function FocusPage() {
                         key={q}
                         type="button"
                         onClick={() => setQualityRating(q)}
-                        className={`h-8 w-8 rounded-lg border text-xs font-medium transition ${
+                        className={`h-8 w-8 rounded-lg border text-xs font-semibold transition ${
                           qualityRating === q
-                            ? "border-[#1C1917] bg-[#1C1917] text-white"
-                            : "border-[#1C1917]/12 bg-[#FAF9F6] text-[#57534E]"
+                            ? "border-white/25 bg-white text-[#07090E]"
+                            : "border-white/[0.1] bg-white/[0.04] text-zinc-400"
                         }`}
                       >
                         {q}
@@ -294,7 +290,7 @@ export default function FocusPage() {
                   value={interruptionNotes}
                   onChange={(e) => setInterruptionNotes(e.target.value)}
                   placeholder="Optional: what broke your focus?"
-                  className="w-full rounded-xl border border-[#1C1917]/12 bg-[#FAF9F6] px-3.5 py-2 text-xs text-[#1C1917] outline-none focus:border-[#1C1917]"
+                  className="life-input w-full rounded-xl px-3.5 py-2 text-xs"
                 />
               </div>
 
@@ -303,7 +299,7 @@ export default function FocusPage() {
                   type="button"
                   disabled={submitting}
                   onClick={() => void handleEnd("completed")}
-                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#1C1917] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#292524] disabled:opacity-50"
+                  className="life-btn-primary inline-flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold disabled:opacity-50"
                 >
                   <CheckCircle2 className="h-4 w-4" />
                   Complete Session
@@ -312,7 +308,7 @@ export default function FocusPage() {
                   type="button"
                   disabled={submitting}
                   onClick={() => void handleEnd("abandoned")}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#1C1917]/12 bg-white px-4 py-2.5 text-sm font-medium text-[#57534E] transition hover:bg-stone-100 disabled:opacity-50"
+                  className="life-btn-ghost inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-medium disabled:opacity-50"
                 >
                   <Square className="h-3.5 w-3.5" />
                   Abandon
@@ -322,21 +318,21 @@ export default function FocusPage() {
           ) : (
             <form onSubmit={handleStart} className="space-y-4">
               <div className="flex items-center gap-2">
-                <Timer className="h-4 w-4 text-[#78716C]" />
-                <h3 className="text-sm font-semibold text-[#1C1917]">
+                <Timer className="h-4 w-4 text-sky-400" />
+                <h3 className="text-sm font-semibold text-white">
                   Start a Deep-Work Session
                 </h3>
               </div>
 
               {pendingTasks.length > 0 && (
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-[#44403C]">
+                  <label className="mb-1.5 block text-xs font-medium text-zinc-300">
                     Link Pending Task (optional)
                   </label>
                   <select
                     value={selectedTaskId}
                     onChange={(e) => handleSelectTask(e.target.value)}
-                    className="w-full rounded-xl border border-[#1C1917]/12 bg-[#FAF9F6] px-3 py-2 text-sm outline-none focus:border-[#1C1917]"
+                    className="life-input w-full rounded-xl px-3 py-2 text-sm"
                   >
                     <option value="">Custom focus subject</option>
                     {pendingTasks.map((t) => (
@@ -349,7 +345,7 @@ export default function FocusPage() {
               )}
 
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-[#44403C]">
+                <label className="mb-1.5 block text-xs font-medium text-zinc-300">
                   Subject
                 </label>
                 <input
@@ -358,19 +354,19 @@ export default function FocusPage() {
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
                   placeholder="e.g., Implement Transformer attention block"
-                  className="w-full rounded-xl border border-[#1C1917]/12 bg-[#FAF9F6] px-3.5 py-2.5 text-sm outline-none focus:border-[#1C1917]"
+                  className="life-input w-full rounded-xl px-3.5 py-2.5 text-sm"
                 />
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-[#44403C]">
+                  <label className="mb-1.5 block text-xs font-medium text-zinc-300">
                     Life Domain
                   </label>
                   <select
                     value={domain}
                     onChange={(e) => setDomain(e.target.value as LifeDomain)}
-                    className="w-full rounded-xl border border-[#1C1917]/12 bg-[#FAF9F6] px-3 py-2 text-sm outline-none"
+                    className="life-input w-full rounded-xl px-3 py-2 text-sm"
                   >
                     {LIFE_DOMAINS.map((d) => (
                       <option key={d} value={d}>
@@ -381,7 +377,7 @@ export default function FocusPage() {
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-[#44403C]">
+                  <label className="mb-1.5 block text-xs font-medium text-zinc-300">
                     Duration (minutes)
                   </label>
                   <div className="flex flex-wrap items-center gap-1.5">
@@ -390,10 +386,10 @@ export default function FocusPage() {
                         key={m}
                         type="button"
                         onClick={() => setPlannedMins(m)}
-                        className={`rounded-lg border px-2.5 py-1.5 text-xs font-medium ${
+                        className={`rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
                           plannedMins === m
-                            ? "border-[#1C1917] bg-[#1C1917] text-white"
-                            : "border-[#1C1917]/12 bg-[#FAF9F6] text-[#57534E]"
+                            ? "border-white/25 bg-white text-[#07090E]"
+                            : "border-white/[0.1] bg-white/[0.04] text-zinc-300"
                         }`}
                       >
                         {m}m
@@ -405,7 +401,7 @@ export default function FocusPage() {
                       max={480}
                       value={plannedMins}
                       onChange={(e) => setPlannedMins(Number(e.target.value))}
-                      className="w-16 rounded-lg border border-[#1C1917]/12 bg-[#FAF9F6] px-2 py-1.5 text-xs"
+                      className="life-input w-16 rounded-lg px-2 py-1.5 text-xs"
                     />
                   </div>
                 </div>
@@ -414,7 +410,7 @@ export default function FocusPage() {
               <button
                 type="submit"
                 disabled={submitting || loading}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#1C1917] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#292524] disabled:opacity-50"
+                className="life-btn-primary inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold disabled:opacity-50"
               >
                 <Play className="h-4 w-4" />
                 {submitting ? "Starting..." : "Start Focus Session"}
@@ -423,55 +419,64 @@ export default function FocusPage() {
           )}
         </section>
 
-        {/* Recent Sessions History (2 cols) */}
-        <section className="rounded-2xl border border-[#1C1917]/8 bg-white p-6 shadow-[0_1px_2px_rgba(28,25,23,0.04)] lg:col-span-2">
-          <h3 className="text-sm font-semibold text-[#1C1917]">
-            Recent Focus Sessions
-          </h3>
-          <div className="mt-4 space-y-2.5">
-            {loading ? (
-              <p className="text-xs text-[#78716C]">Loading sessions...</p>
-            ) : sessions.length === 0 ? (
-              <p className="rounded-xl bg-[#FAF9F6] p-4 text-xs text-[#78716C]">
-                No focus sessions recorded yet.
-              </p>
-            ) : (
-              sessions.slice(0, 10).map((s) => (
-                <div
-                  key={s.id}
-                  className="rounded-xl border border-[#1C1917]/8 bg-[#FAF9F6] p-3"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <p className="truncate text-xs font-semibold text-[#1C1917]">
-                      {s.subject}
-                    </p>
-                    {s.status === "abandoned" ? (
-                      <XCircle className="h-3.5 w-3.5 shrink-0 text-amber-600" />
-                    ) : s.status === "completed" ? (
-                      <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
-                    ) : null}
-                  </div>
-                  <div className="mt-1.5 flex flex-wrap items-center gap-2">
-                    <DomainBadge domain={s.life_domain} />
-                    <span className="text-[11px] text-[#78716C]">
-                      {s.actual_mins ?? s.planned_mins}m
-                    </span>
-                    {s.interruptions_count > 0 && (
-                      <span className="text-[11px] text-amber-700">
-                        {s.interruptions_count} int.
+        {/* Right Column: Weekly Chart + History */}
+        <div className="space-y-6 lg:col-span-2">
+          <section className="life-card rounded-2xl p-6">
+            <h3 className="mb-2 text-sm font-semibold text-white">
+              7-Day Focus Volume
+            </h3>
+            <WeeklyFocusChart sessions={sessions} />
+          </section>
+
+          <section className="life-card rounded-2xl p-6">
+            <h3 className="text-sm font-semibold text-white">
+              Recent Focus Sessions
+            </h3>
+            <div className="mt-4 space-y-2.5">
+              {loading ? (
+                <p className="text-xs text-zinc-400">Loading sessions...</p>
+              ) : sessions.length === 0 ? (
+                <p className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4 text-xs text-zinc-400">
+                  No focus sessions recorded yet.
+                </p>
+              ) : (
+                sessions.slice(0, 8).map((s) => (
+                  <div
+                    key={s.id}
+                    className="rounded-xl border border-white/[0.07] bg-white/[0.03] p-3"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <p className="truncate text-xs font-semibold text-white">
+                        {s.subject}
+                      </p>
+                      {s.status === "abandoned" ? (
+                        <XCircle className="h-3.5 w-3.5 shrink-0 text-amber-400" />
+                      ) : s.status === "completed" ? (
+                        <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                      ) : null}
+                    </div>
+                    <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                      <DomainBadge domain={s.life_domain} />
+                      <span className="text-[11px] text-zinc-400">
+                        {s.actual_mins ?? s.planned_mins}m
                       </span>
-                    )}
-                    {s.quality_rating && (
-                      <span className="text-[11px] text-[#78716C]">
-                        Q:{s.quality_rating}/5
-                      </span>
-                    )}
+                      {s.interruptions_count > 0 && (
+                        <span className="text-[11px] text-amber-300">
+                          {s.interruptions_count} int.
+                        </span>
+                      )}
+                      {s.quality_rating && (
+                        <span className="text-[11px] text-zinc-400">
+                          Q:{s.quality_rating}/5
+                        </span>
+                      )}
+                    </div>
                   </div>
-                </div>
-              ))
-            )}
-          </div>
-        </section>
+                ))
+              )}
+            </div>
+          </section>
+        </div>
       </div>
     </AppShell>
   );

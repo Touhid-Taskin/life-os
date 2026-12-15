@@ -57,22 +57,28 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#F5F4F0] px-4 py-12">
-      <div className="life-card w-full max-w-md rounded-3xl p-8">
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#07090E] px-4 py-12">
+      {/* Ambient Obsidian Glow */}
+      <div
+        className="pointer-events-none absolute -top-40 left-1/2 h-[420px] w-[640px] -translate-x-1/2 rounded-full bg-indigo-500/15 blur-[120px]"
+        aria-hidden="true"
+      />
+
+      <div className="life-card relative z-10 w-full max-w-md rounded-3xl p-8">
         <div className="mb-6 flex items-center gap-3">
           <LifeOSMark />
           <div>
-            <p className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#78716C]">
+            <p className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-indigo-300">
               Personal AI Life System
             </p>
-            <h1 className="text-xl font-semibold tracking-tight text-[#1C1917]">
+            <h1 className="text-xl font-semibold tracking-tight text-white">
               LIFE OS
             </h1>
           </div>
         </div>
 
-        {/* Apple-style segmented switcher */}
-        <div className="mb-6 grid grid-cols-2 rounded-xl bg-[#F1EFEA] p-1">
+        {/* Frosted Segmented Switcher */}
+        <div className="mb-6 grid grid-cols-2 rounded-xl border border-white/[0.08] bg-white/[0.04] p-1">
           <button
             type="button"
             onClick={() => {
@@ -82,8 +88,8 @@ export default function LoginPage() {
             }}
             className={`rounded-lg py-1.5 text-xs font-semibold transition ${
               mode === "signin"
-                ? "bg-white text-[#1C1917] shadow-xs"
-                : "text-[#78716C] hover:text-[#1C1917]"
+                ? "bg-white text-[#07090E] shadow-xs"
+                : "text-zinc-400 hover:text-white"
             }`}
           >
             Sign in
@@ -97,15 +103,15 @@ export default function LoginPage() {
             }}
             className={`rounded-lg py-1.5 text-xs font-semibold transition ${
               mode === "signup"
-                ? "bg-white text-[#1C1917] shadow-xs"
-                : "text-[#78716C] hover:text-[#1C1917]"
+                ? "bg-white text-[#07090E] shadow-xs"
+                : "text-zinc-400 hover:text-white"
             }`}
           >
             Create account
           </button>
         </div>
 
-        <p className="mb-5 text-xs leading-relaxed text-[#78716C]">
+        <p className="mb-5 text-xs leading-relaxed text-zinc-400">
           {mode === "signin"
             ? "Sign in to review today's priorities, deep-work sessions, and goals."
             : "Connect your long-term goals to calm, deliberate daily execution."}
@@ -114,7 +120,7 @@ export default function LoginPage() {
         <form onSubmit={handleSubmit} className="space-y-4">
           {mode === "signup" && (
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-[#44403C]">
+              <label className="mb-1.5 block text-xs font-medium text-zinc-300">
                 Display Name
               </label>
               <input
@@ -122,13 +128,13 @@ export default function LoginPage() {
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="e.g., Taskin"
-                className="w-full rounded-xl border border-[#1C1917]/12 bg-[#FAF9F6] px-3.5 py-2.5 text-sm text-[#1C1917] outline-none transition focus:border-[#1C1917] focus:bg-white"
+                className="life-input w-full rounded-xl px-3.5 py-2.5 text-sm"
               />
             </div>
           )}
 
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-[#44403C]">
+            <label className="mb-1.5 block text-xs font-medium text-zinc-300">
               Email
             </label>
             <input
@@ -137,12 +143,12 @@ export default function LoginPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@university.edu"
-              className="w-full rounded-xl border border-[#1C1917]/12 bg-[#FAF9F6] px-3.5 py-2.5 text-sm text-[#1C1917] outline-none transition focus:border-[#1C1917] focus:bg-white"
+              className="life-input w-full rounded-xl px-3.5 py-2.5 text-sm"
             />
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-[#44403C]">
+            <label className="mb-1.5 block text-xs font-medium text-zinc-300">
               Password
             </label>
             <input
@@ -152,18 +158,18 @@ export default function LoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="At least 6 characters"
-              className="w-full rounded-xl border border-[#1C1917]/12 bg-[#FAF9F6] px-3.5 py-2.5 text-sm text-[#1C1917] outline-none transition focus:border-[#1C1917] focus:bg-white"
+              className="life-input w-full rounded-xl px-3.5 py-2.5 text-sm"
             />
           </div>
 
           {error && (
-            <div className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700">
+            <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-300">
               {error}
             </div>
           )}
 
           {notice && (
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs text-emerald-800">
+            <div className="rounded-xl border border-emerald-400/30 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-300">
               {notice}
             </div>
           )}
@@ -171,7 +177,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full rounded-xl bg-[#1C1917] px-4 py-2.5 text-sm font-medium text-white shadow-xs transition hover:bg-[#292524] disabled:opacity-50"
+            className="life-btn-primary w-full rounded-xl px-4 py-2.5 text-sm font-semibold disabled:opacity-50"
           >
             {submitting
               ? "Please wait..."

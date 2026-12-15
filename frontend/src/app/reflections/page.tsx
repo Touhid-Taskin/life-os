@@ -119,16 +119,13 @@ export default function ReflectionsPage() {
     >
       <div className="grid gap-6 lg:grid-cols-3">
         {/* Guided Reflection Form */}
-        <form
-          onSubmit={handleSave}
-          className="rounded-2xl border border-[#1C1917]/8 bg-white p-6 shadow-[0_1px_2px_rgba(28,25,23,0.04)] lg:col-span-2"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#1C1917]/8 pb-4">
+        <form onSubmit={handleSave} className="life-card p-6 lg:col-span-2">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => setSelectedDate((d) => shiftDate(d, -1))}
-                className="rounded-xl border border-[#1C1917]/10 p-1.5 text-[#57534E] hover:bg-[#FAF9F6]"
+                className="life-btn-ghost p-2"
                 aria-label="Previous day"
               >
                 <ChevronLeft className="h-4 w-4" />
@@ -137,12 +134,12 @@ export default function ReflectionsPage() {
                 type="date"
                 value={selectedDate}
                 onChange={(e) => setSelectedDate(e.target.value)}
-                className="rounded-xl border border-[#1C1917]/12 bg-[#FAF9F6] px-3 py-1.5 text-sm font-medium text-[#1C1917]"
+                className="life-input px-3 py-1.5 text-sm font-medium text-white"
               />
               <button
                 type="button"
                 onClick={() => setSelectedDate((d) => shiftDate(d, 1))}
-                className="rounded-xl border border-[#1C1917]/10 p-1.5 text-[#57534E] hover:bg-[#FAF9F6]"
+                className="life-btn-ghost p-2"
                 aria-label="Next day"
               >
                 <ChevronRight className="h-4 w-4" />
@@ -150,18 +147,18 @@ export default function ReflectionsPage() {
             </div>
 
             <div className="flex items-center gap-1.5">
-              <span className="mr-1 text-xs font-medium text-[#57534E]">
-                Mood:
+              <span className="mr-1.5 text-xs font-medium text-zinc-400">
+                Mood
               </span>
               {[1, 2, 3, 4, 5].map((m) => (
                 <button
                   key={m}
                   type="button"
                   onClick={() => setMoodScore(m)}
-                  className={`h-7 w-7 rounded-lg border text-xs font-medium transition ${
+                  className={`h-8 w-8 rounded-lg border text-xs font-semibold transition ${
                     moodScore === m
-                      ? "border-[#1C1917] bg-[#1C1917] text-white"
-                      : "border-[#1C1917]/12 bg-[#FAF9F6] text-[#57534E]"
+                      ? "border-indigo-400/50 bg-indigo-500/20 text-indigo-200 shadow-[0_0_12px_rgba(99,102,241,0.25)]"
+                      : "border-white/[0.08] bg-white/[0.03] text-zinc-400 hover:border-white/20 hover:text-zinc-200"
                   }`}
                 >
                   {m}
@@ -171,13 +168,11 @@ export default function ReflectionsPage() {
           </div>
 
           {loading ? (
-            <p className="mt-6 text-xs text-[#78716C]">
-              Loading reflection...
-            </p>
+            <p className="mt-6 text-xs text-zinc-400">Loading reflection...</p>
           ) : (
             <div className="mt-5 space-y-4">
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-[#44403C]">
+                <label className="mb-1.5 block text-xs font-medium text-zinc-300">
                   What went well today?
                 </label>
                 <textarea
@@ -185,12 +180,12 @@ export default function ReflectionsPage() {
                   value={wentWell}
                   onChange={(e) => setWentWell(e.target.value)}
                   placeholder="Wins, progress, or moments of clarity..."
-                  className="w-full rounded-xl border border-[#1C1917]/12 bg-[#FAF9F6] px-3.5 py-2.5 text-sm outline-none focus:border-[#1C1917]"
+                  className="life-input w-full px-3.5 py-2.5 text-sm"
                 />
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-[#44403C]">
+                <label className="mb-1.5 block text-xs font-medium text-zinc-300">
                   What went wrong or got in the way?
                 </label>
                 <textarea
@@ -198,12 +193,12 @@ export default function ReflectionsPage() {
                   value={wentWrong}
                   onChange={(e) => setWentWrong(e.target.value)}
                   placeholder="Friction, distractions, or missed plans..."
-                  className="w-full rounded-xl border border-[#1C1917]/12 bg-[#FAF9F6] px-3.5 py-2.5 text-sm outline-none focus:border-[#1C1917]"
+                  className="life-input w-full px-3.5 py-2.5 text-sm"
                 />
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-[#44403C]">
+                <label className="mb-1.5 block text-xs font-medium text-zinc-300">
                   What did you learn today?
                 </label>
                 <textarea
@@ -211,41 +206,41 @@ export default function ReflectionsPage() {
                   value={learned}
                   onChange={(e) => setLearned(e.target.value)}
                   placeholder="A technical insight, study lesson, or personal observation..."
-                  className="w-full rounded-xl border border-[#1C1917]/12 bg-[#FAF9F6] px-3.5 py-2.5 text-sm outline-none focus:border-[#1C1917]"
+                  className="life-input w-full px-3.5 py-2.5 text-sm"
                 />
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-[#44403C]">
+                <label className="mb-1.5 block text-xs font-medium text-zinc-300">
                   Three things I&apos;m grateful for
                 </label>
-                <div className="grid gap-2 sm:grid-cols-3">
+                <div className="grid gap-2.5 sm:grid-cols-3">
                   <input
                     type="text"
                     value={gratitude1}
                     onChange={(e) => setGratitude1(e.target.value)}
                     placeholder="1. Gratitude..."
-                    className="rounded-xl border border-[#1C1917]/12 bg-[#FAF9F6] px-3 py-2 text-xs outline-none focus:border-[#1C1917]"
+                    className="life-input px-3 py-2 text-xs"
                   />
                   <input
                     type="text"
                     value={gratitude2}
                     onChange={(e) => setGratitude2(e.target.value)}
                     placeholder="2. Gratitude..."
-                    className="rounded-xl border border-[#1C1917]/12 bg-[#FAF9F6] px-3 py-2 text-xs outline-none focus:border-[#1C1917]"
+                    className="life-input px-3 py-2 text-xs"
                   />
                   <input
                     type="text"
                     value={gratitude3}
                     onChange={(e) => setGratitude3(e.target.value)}
                     placeholder="3. Gratitude..."
-                    className="rounded-xl border border-[#1C1917]/12 bg-[#FAF9F6] px-3 py-2 text-xs outline-none focus:border-[#1C1917]"
+                    className="life-input px-3 py-2 text-xs"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-[#44403C]">
+                <label className="mb-1.5 block text-xs font-medium text-zinc-300">
                   Prayer &amp; Spiritual Reflection (optional)
                 </label>
                 <textarea
@@ -253,19 +248,19 @@ export default function ReflectionsPage() {
                   value={prayerReflection}
                   onChange={(e) => setPrayerReflection(e.target.value)}
                   placeholder="Reflections on prayer consistency, mindfulness, or spiritual peace..."
-                  className="w-full rounded-xl border border-[#1C1917]/12 bg-[#FAF9F6] px-3.5 py-2.5 text-sm outline-none focus:border-[#1C1917]"
+                  className="life-input w-full px-3.5 py-2.5 text-sm"
                 />
               </div>
             </div>
           )}
 
           {error && (
-            <div className="mt-4 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2 text-xs text-red-700">
+            <div className="mt-4 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-200">
               {error}
             </div>
           )}
           {savedMsg && (
-            <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs text-emerald-800">
+            <div className="mt-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-200">
               {savedMsg}
             </div>
           )}
@@ -274,7 +269,7 @@ export default function ReflectionsPage() {
             <button
               type="submit"
               disabled={saving || loading}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#1C1917] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#292524] disabled:opacity-50"
+              className="life-btn-primary inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium disabled:opacity-50"
             >
               <BookOpen className="h-4 w-4" />
               {saving ? "Saving..." : "Save Reflection"}
@@ -283,16 +278,16 @@ export default function ReflectionsPage() {
         </form>
 
         {/* Past Entries Sidebar */}
-        <aside className="rounded-2xl border border-[#1C1917]/8 bg-white p-6 shadow-[0_1px_2px_rgba(28,25,23,0.04)]">
+        <aside className="life-card p-6">
           <div className="flex items-center gap-2">
-            <Sparkles className="h-4 w-4 text-[#78716C]" />
-            <h3 className="text-sm font-semibold text-[#1C1917]">
+            <Sparkles className="h-4 w-4 text-indigo-300" />
+            <h3 className="text-sm font-semibold text-white">
               Recent Reflections
             </h3>
           </div>
           <div className="mt-4 space-y-2.5">
             {history.length === 0 ? (
-              <p className="rounded-xl bg-[#FAF9F6] p-4 text-xs text-[#78716C]">
+              <p className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4 text-xs text-zinc-400">
                 No reflections saved yet.
               </p>
             ) : (
@@ -301,22 +296,22 @@ export default function ReflectionsPage() {
                   key={item.id}
                   type="button"
                   onClick={() => setSelectedDate(item.reflection_date)}
-                  className={`w-full rounded-xl border p-3 text-left transition ${
+                  className={`w-full rounded-xl border p-3.5 text-left transition ${
                     item.reflection_date === selectedDate
-                      ? "border-[#1C1917] bg-[#FAF9F6]"
-                      : "border-[#1C1917]/8 bg-white hover:bg-[#FAF9F6]"
+                      ? "border-indigo-400/40 bg-indigo-500/10"
+                      : "border-white/[0.07] bg-white/[0.02] hover:border-white/15 hover:bg-white/[0.04]"
                   }`}
                 >
-                  <div className="flex items-center justify-between text-xs font-semibold text-[#1C1917]">
+                  <div className="flex items-center justify-between text-xs font-semibold text-white">
                     <span>{item.reflection_date}</span>
                     {item.mood_score && (
-                      <span className="text-[11px] font-normal text-[#78716C]">
+                      <span className="rounded-md bg-white/[0.06] px-2 py-0.5 text-[11px] font-medium text-zinc-300">
                         Mood {item.mood_score}/5
                       </span>
                     )}
                   </div>
                   {(item.learned || item.went_well) && (
-                    <p className="mt-1 truncate text-xs text-[#57534E]">
+                    <p className="mt-1.5 truncate text-xs text-zinc-400">
                       {item.learned || item.went_well}
                     </p>
                   )}

@@ -39,33 +39,33 @@ export function PendingActionCard({
   }
 
   return (
-    <div className="rounded-2xl border border-amber-300/80 bg-amber-50/60 p-4 shadow-[0_1px_2px_rgba(28,25,23,0.04)]">
+    <div className="rounded-2xl border border-amber-400/30 bg-amber-500/[0.08] p-4 backdrop-blur-md">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <ShieldAlert className="h-4 w-4 shrink-0 text-amber-700" />
-            <span className="text-[11px] font-semibold uppercase tracking-wide text-amber-800">
+            <ShieldAlert className="h-4 w-4 shrink-0 text-amber-400" />
+            <span className="text-[11px] font-semibold uppercase tracking-wide text-amber-300">
               {label}
             </span>
             {!isPending && (
               <span
                 className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase ${
                   action.status === "executed" || action.status === "approved"
-                    ? "bg-emerald-100 text-emerald-800"
+                    ? "bg-emerald-500/20 text-emerald-300"
                     : action.status === "rejected"
-                      ? "bg-stone-200 text-stone-700"
-                      : "bg-red-100 text-red-700"
+                      ? "bg-white/10 text-zinc-300"
+                      : "bg-rose-500/20 text-rose-300"
                 }`}
               >
                 {action.status}
               </span>
             )}
           </div>
-          <p className="mt-1.5 text-sm font-medium text-[#1C1917]">
+          <p className="mt-1.5 text-sm font-medium text-white">
             {action.summary}
           </p>
           {action.reason && (
-            <p className="mt-1 text-xs leading-relaxed text-[#57534E]">
+            <p className="mt-1 text-xs leading-relaxed text-zinc-300">
               {action.reason}
             </p>
           )}
@@ -77,7 +77,7 @@ export function PendingActionCard({
               type="button"
               disabled={busy}
               onClick={() => void handleDecision(onReject)}
-              className="inline-flex items-center gap-1 rounded-xl border border-[#1C1917]/12 bg-white px-3 py-1.5 text-xs font-medium text-[#57534E] transition hover:bg-stone-100 disabled:opacity-50"
+              className="life-btn-ghost inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-medium disabled:opacity-50"
             >
               <X className="h-3.5 w-3.5" />
               Reject
@@ -86,7 +86,7 @@ export function PendingActionCard({
               type="button"
               disabled={busy}
               onClick={() => void handleDecision(onApprove)}
-              className="inline-flex items-center gap-1 rounded-xl bg-[#1C1917] px-3 py-1.5 text-xs font-medium text-white transition hover:bg-[#292524] disabled:opacity-50"
+              className="life-btn-primary inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-semibold disabled:opacity-50"
             >
               <Check className="h-3.5 w-3.5" />
               {busy ? "Applying..." : "Approve"}
@@ -99,7 +99,7 @@ export function PendingActionCard({
         <button
           type="button"
           onClick={() => setExpanded((prev) => !prev)}
-          className="inline-flex items-center gap-1 text-[11px] font-medium text-[#78716C] hover:text-[#1C1917]"
+          className="inline-flex items-center gap-1 text-[11px] font-medium text-zinc-400 hover:text-zinc-200"
         >
           {expanded ? (
             <>
@@ -113,7 +113,7 @@ export function PendingActionCard({
         </button>
 
         {expanded && (
-          <pre className="mt-2 overflow-x-auto rounded-xl border border-[#1C1917]/8 bg-white/90 p-3 text-[11px] text-[#44403C]">
+          <pre className="mt-2 overflow-x-auto rounded-xl border border-white/[0.08] bg-black/40 p-3 text-[11px] text-zinc-300">
             {JSON.stringify(
               action.execution_result
                 ? { arguments: action.arguments, result: action.execution_result }

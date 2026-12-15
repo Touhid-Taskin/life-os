@@ -6,6 +6,7 @@ import { Check, Flame, Plus, Trash2 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { useAuth } from "@/components/AuthProvider";
 import { DomainBadge } from "@/components/DomainBadge";
+import { HabitHeatmap } from "@/components/charts/LifeCharts";
 import {
   createHabit,
   deleteHabit,
@@ -29,14 +30,12 @@ export default function HabitsPage() {
   const [habits, setHabits] = useState<HabitWithStats[]>([]);
   const [logs, setLogs] = useState<HabitLog[]>([]);
 
-  // Create habit form
   const [name, setName] = useState("");
   const [domain, setDomain] = useState<LifeDomain>("physical_health");
   const [habitType, setHabitType] = useState<HabitType>("workout");
   const [targetPerWeek, setTargetPerWeek] = useState(4);
   const [preferredTime, setPreferredTime] = useState("07:00");
 
-  // Expandable structured log drawer per habit
   const [loggingHabitId, setLoggingHabitId] = useState<string | null>(null);
   const [numericVal, setNumericVal] = useState("");
   const [extraField, setExtraField] = useState("");
@@ -136,7 +135,7 @@ export default function HabitsPage() {
       subtitle="Build daily consistency across running, strength training, reading, prayer, and routines"
     >
       {error && (
-        <div className="mb-5 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700">
+        <div className="mb-5 rounded-2xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs text-rose-300">
           {error}
         </div>
       )}
@@ -144,9 +143,9 @@ export default function HabitsPage() {
       {/* Create Habit Form */}
       <form
         onSubmit={handleCreateHabit}
-        className="mb-6 rounded-2xl border border-[#1C1917]/8 bg-white p-5 shadow-[0_1px_2px_rgba(28,25,23,0.04)]"
+        className="life-card mb-6 rounded-2xl p-5"
       >
-        <h3 className="text-sm font-semibold text-[#1C1917]">Add a Habit</h3>
+        <h3 className="text-sm font-semibold text-white">Add a Habit</h3>
         <div className="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-6">
           <input
             type="text"
@@ -154,12 +153,12 @@ export default function HabitsPage() {
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="e.g., Morning 5K Run, Fajr & reflection..."
-            className="rounded-xl border border-[#1C1917]/12 bg-[#FAF9F6] px-3 py-2 text-sm outline-none focus:border-[#1C1917] lg:col-span-2"
+            className="life-input rounded-xl px-3 py-2 text-sm lg:col-span-2"
           />
           <select
             value={domain}
             onChange={(e) => setDomain(e.target.value as LifeDomain)}
-            className="rounded-xl border border-[#1C1917]/12 bg-[#FAF9F6] px-3 py-2 text-sm outline-none"
+            className="life-input rounded-xl px-3 py-2 text-sm"
           >
             {LIFE_DOMAINS.map((d) => (
               <option key={d} value={d}>
@@ -170,7 +169,7 @@ export default function HabitsPage() {
           <select
             value={habitType}
             onChange={(e) => setHabitType(e.target.value as HabitType)}
-            className="rounded-xl border border-[#1C1917]/12 bg-[#FAF9F6] px-3 py-2 text-sm outline-none"
+            className="life-input rounded-xl px-3 py-2 text-sm"
           >
             <option value="workout">Workout / Run</option>
             <option value="prayer">Prayer / Spiritual</option>
@@ -182,7 +181,7 @@ export default function HabitsPage() {
             <select
               value={targetPerWeek}
               onChange={(e) => setTargetPerWeek(Number(e.target.value))}
-              className="flex-1 rounded-xl border border-[#1C1917]/12 bg-[#FAF9F6] px-2.5 py-2 text-xs outline-none"
+              className="life-input flex-1 rounded-xl px-2.5 py-2 text-xs"
             >
               {[7, 6, 5, 4, 3, 2, 1].map((n) => (
                 <option key={n} value={n}>
@@ -194,12 +193,12 @@ export default function HabitsPage() {
               type="time"
               value={preferredTime}
               onChange={(e) => setPreferredTime(e.target.value)}
-              className="rounded-xl border border-[#1C1917]/12 bg-[#FAF9F6] px-2 py-2 text-xs outline-none"
+              className="life-input rounded-xl px-2 py-2 text-xs"
             />
           </div>
           <button
             type="submit"
-            className="inline-flex items-center justify-center gap-1 rounded-xl bg-[#1C1917] px-3 py-2 text-xs font-medium text-white hover:bg-[#292524]"
+            className="life-btn-primary inline-flex items-center justify-center gap-1 rounded-xl px-3 py-2 text-xs font-semibold"
           >
             <Plus className="h-3.5 w-3.5" /> Create Habit
           </button>
@@ -210,9 +209,9 @@ export default function HabitsPage() {
         {/* Active Habits (2 cols) */}
         <section className="space-y-3 lg:col-span-2">
           {loading ? (
-            <p className="text-xs text-[#78716C]">Loading habits...</p>
+            <p className="text-xs text-zinc-400">Loading habits...</p>
           ) : habits.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-[#1C1917]/12 bg-white p-8 text-center text-xs text-[#78716C]">
+            <div className="life-card rounded-2xl p-8 text-center text-xs text-zinc-400">
               No habits created yet. Add your workout, reading, or prayer habits
               above.
             </div>
@@ -222,26 +221,26 @@ export default function HabitsPage() {
               return (
                 <div
                   key={habit.id}
-                  className="rounded-2xl border border-[#1C1917]/8 bg-white p-5 shadow-[0_1px_2px_rgba(28,25,23,0.04)]"
+                  className="life-card life-card-hover rounded-2xl p-5"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
                         <DomainBadge domain={habit.life_domain} />
-                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-medium text-amber-800">
+                        <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/25 bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-medium text-amber-300">
                           <Flame className="h-3 w-3" />
                           {habit.current_streak_days}d streak
                         </span>
                         {habit.logged_today && (
-                          <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-800">
+                          <span className="rounded-full border border-emerald-400/25 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-medium text-emerald-300">
                             Logged today
                           </span>
                         )}
                       </div>
-                      <h4 className="mt-2 text-base font-semibold text-[#1C1917]">
+                      <h4 className="mt-2 text-base font-semibold text-white">
                         {habit.name}
                       </h4>
-                      <p className="text-xs text-[#78716C]">
+                      <p className="text-xs text-zinc-400">
                         {habit.habit_type} · Target {habit.target_per_week}×/week
                         {habit.preferred_time ? ` · ${habit.preferred_time}` : ""}
                       </p>
@@ -251,7 +250,7 @@ export default function HabitsPage() {
                       <button
                         type="button"
                         onClick={() => void handleQuickLog(habit)}
-                        className="inline-flex items-center gap-1 rounded-xl bg-[#1C1917] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#292524]"
+                        className="life-btn-primary inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-semibold"
                       >
                         <Check className="h-3.5 w-3.5" /> Check in
                       </button>
@@ -260,7 +259,7 @@ export default function HabitsPage() {
                         onClick={() =>
                           setLoggingHabitId(isOpen ? null : habit.id)
                         }
-                        className="rounded-xl border border-[#1C1917]/12 bg-[#FAF9F6] px-3 py-1.5 text-xs font-medium text-[#44403C]"
+                        className="life-btn-ghost rounded-xl px-3 py-1.5 text-xs font-medium"
                       >
                         {isOpen ? "Close" : "Log details"}
                       </button>
@@ -269,7 +268,7 @@ export default function HabitsPage() {
                         onClick={() =>
                           void deleteHabit(habit.id).then(loadAll)
                         }
-                        className="rounded-lg p-1.5 text-[#A8A29E] hover:text-red-600"
+                        className="rounded-lg p-1.5 text-zinc-500 hover:text-rose-400"
                         aria-label="Delete habit"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
@@ -279,18 +278,18 @@ export default function HabitsPage() {
 
                   {/* 7-day consistency bar */}
                   <div className="mt-4">
-                    <div className="flex justify-between text-[11px] text-[#78716C]">
+                    <div className="flex justify-between text-[11px] text-zinc-400">
                       <span>
                         7-day consistency ({habit.completed_last_7d}/
                         {habit.target_per_week})
                       </span>
-                      <span className="font-medium text-[#1C1917]">
+                      <span className="font-medium text-emerald-300">
                         {habit.consistency_7d_pct}%
                       </span>
                     </div>
-                    <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[#F1EFEA]">
+                    <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/[0.08]">
                       <div
-                        className="h-full rounded-full bg-[#1C1917]"
+                        className="h-full rounded-full bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.45)]"
                         style={{ width: `${habit.consistency_7d_pct}%` }}
                       />
                     </div>
@@ -300,13 +299,13 @@ export default function HabitsPage() {
                   {isOpen && (
                     <form
                       onSubmit={(e) => void handleDetailedLog(e, habit)}
-                      className="mt-4 grid gap-2.5 border-t border-[#1C1917]/8 pt-4 sm:grid-cols-3"
+                      className="mt-4 grid gap-2.5 border-t border-white/[0.07] pt-4 sm:grid-cols-3"
                     >
                       {habit.habit_type === "prayer" ? (
                         <select
                           value={prayerName}
                           onChange={(e) => setPrayerName(e.target.value)}
-                          className="rounded-xl border border-[#1C1917]/12 bg-[#FAF9F6] px-3 py-2 text-xs outline-none"
+                          className="life-input rounded-xl px-3 py-2 text-xs"
                         >
                           {PRAYERS.map((p) => (
                             <option key={p} value={p}>
@@ -328,7 +327,7 @@ export default function HabitsPage() {
                                 ? "Pages read"
                                 : "Minutes"
                           }
-                          className="rounded-xl border border-[#1C1917]/12 bg-[#FAF9F6] px-3 py-2 text-xs outline-none"
+                          className="life-input rounded-xl px-3 py-2 text-xs"
                         />
                       )}
 
@@ -338,7 +337,7 @@ export default function HabitsPage() {
                           value={extraField}
                           onChange={(e) => setExtraField(e.target.value)}
                           placeholder="e.g., 5:30/km pace or 3x8 squats"
-                          className="rounded-xl border border-[#1C1917]/12 bg-[#FAF9F6] px-3 py-2 text-xs outline-none"
+                          className="life-input rounded-xl px-3 py-2 text-xs"
                         />
                       )}
 
@@ -347,12 +346,12 @@ export default function HabitsPage() {
                         value={logNotes}
                         onChange={(e) => setLogNotes(e.target.value)}
                         placeholder="Optional notes..."
-                        className="rounded-xl border border-[#1C1917]/12 bg-[#FAF9F6] px-3 py-2 text-xs outline-none"
+                        className="life-input rounded-xl px-3 py-2 text-xs"
                       />
 
                       <button
                         type="submit"
-                        className="rounded-xl bg-[#1C1917] px-3 py-2 text-xs font-medium text-white hover:bg-[#292524]"
+                        className="life-btn-primary rounded-xl px-3 py-2 text-xs font-semibold"
                       >
                         Save Log
                       </button>
@@ -364,55 +363,64 @@ export default function HabitsPage() {
           )}
         </section>
 
-        {/* Recent Logs Feed */}
-        <section className="rounded-2xl border border-[#1C1917]/8 bg-white p-6 shadow-[0_1px_2px_rgba(28,25,23,0.04)]">
-          <h3 className="text-sm font-semibold text-[#1C1917]">Recent Logs</h3>
-          <div className="mt-4 space-y-2.5">
-            {logs.length === 0 ? (
-              <p className="rounded-xl bg-[#FAF9F6] p-4 text-xs text-[#78716C]">
-                No habit logs recorded yet.
-              </p>
-            ) : (
-              logs.slice(0, 15).map((log) => (
-                <div
-                  key={log.id}
-                  className="rounded-xl border border-[#1C1917]/8 bg-[#FAF9F6] p-3"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="truncate text-xs font-semibold text-[#1C1917]">
-                      {habitNameById.get(log.habit_id) ?? "Habit"}
-                    </p>
-                    <span className="text-[11px] text-[#78716C]">
-                      {log.logged_date}
-                    </span>
+        {/* Right Column: 28-Day Heatmap + Recent Logs */}
+        <div className="space-y-6">
+          <section className="life-card rounded-2xl p-6">
+            <h3 className="mb-3 text-sm font-semibold text-white">
+              28-Day Heatmap
+            </h3>
+            <HabitHeatmap logs={logs} />
+          </section>
+
+          <section className="life-card rounded-2xl p-6">
+            <h3 className="text-sm font-semibold text-white">Recent Logs</h3>
+            <div className="mt-4 space-y-2.5">
+              {logs.length === 0 ? (
+                <p className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4 text-xs text-zinc-400">
+                  No habit logs recorded yet.
+                </p>
+              ) : (
+                logs.slice(0, 10).map((log) => (
+                  <div
+                    key={log.id}
+                    className="rounded-xl border border-white/[0.07] bg-white/[0.03] p-3"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="truncate text-xs font-semibold text-white">
+                        {habitNameById.get(log.habit_id) ?? "Habit"}
+                      </p>
+                      <span className="text-[11px] text-zinc-400">
+                        {log.logged_date}
+                      </span>
+                    </div>
+                    <div className="mt-1 flex flex-wrap gap-1.5 text-[11px] text-zinc-300">
+                      {log.value_numeric !== null && (
+                        <span className="rounded bg-white/[0.08] px-1.5 py-0.5 font-medium">
+                          {log.value_numeric}
+                        </span>
+                      )}
+                      {typeof log.metadata?.prayer_name === "string" && (
+                        <span className="rounded bg-white/[0.08] px-1.5 py-0.5">
+                          {log.metadata.prayer_name}
+                        </span>
+                      )}
+                      {typeof log.metadata?.detail === "string" && (
+                        <span className="rounded bg-white/[0.08] px-1.5 py-0.5">
+                          {log.metadata.detail}
+                        </span>
+                      )}
+                    </div>
+                    {log.notes && (
+                      <p className="mt-1 text-[11px] text-zinc-400">
+                        {log.notes}
+                      </p>
+                    )}
                   </div>
-                  <div className="mt-1 flex flex-wrap gap-1.5 text-[11px] text-[#57534E]">
-                    {log.value_numeric !== null && (
-                      <span className="rounded bg-white px-1.5 py-0.5 font-medium">
-                        {log.value_numeric}
-                      </span>
-                    )}
-                    {typeof log.metadata?.prayer_name === "string" && (
-                      <span className="rounded bg-white px-1.5 py-0.5">
-                        {log.metadata.prayer_name}
-                      </span>
-                    )}
-                    {typeof log.metadata?.detail === "string" && (
-                      <span className="rounded bg-white px-1.5 py-0.5">
-                        {log.metadata.detail}
-                      </span>
-                    )}
-                  </div>
-                  {log.notes && (
-                    <p className="mt-1 text-[11px] text-[#78716C]">
-                      {log.notes}
-                    </p>
-                  )}
-                </div>
-              ))
-            )}
-          </div>
-        </section>
+                ))
+              )}
+            </div>
+          </section>
+        </div>
       </div>
     </AppShell>
   );

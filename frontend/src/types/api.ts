@@ -25,37 +25,43 @@ export const LIFE_DOMAINS: LifeDomain[] = [
 
 export const LIFE_DOMAIN_META: Record<
   LifeDomain,
-  { label: string; badgeClass: string; dotClass: string }
+  { label: string; badgeClass: string; dotClass: string; color: string }
 > = {
   academics: {
     label: "Academics",
-    badgeClass: "bg-stone-100 text-stone-700 border-stone-200",
-    dotClass: "bg-stone-500",
+    badgeClass: "bg-indigo-500/15 text-indigo-300 border-indigo-400/25",
+    dotClass: "bg-indigo-400",
+    color: "#818CF8",
   },
   learning_career: {
     label: "Learning & Career",
-    badgeClass: "bg-amber-50 text-amber-800 border-amber-200/80",
-    dotClass: "bg-amber-600",
+    badgeClass: "bg-sky-500/15 text-sky-300 border-sky-400/25",
+    dotClass: "bg-sky-400",
+    color: "#38BDF8",
   },
   physical_health: {
     label: "Physical Health",
-    badgeClass: "bg-emerald-50 text-emerald-800 border-emerald-200/80",
-    dotClass: "bg-emerald-600",
+    badgeClass: "bg-emerald-500/15 text-emerald-300 border-emerald-400/25",
+    dotClass: "bg-emerald-400",
+    color: "#34D399",
   },
   personal_dev: {
     label: "Personal Dev",
-    badgeClass: "bg-sky-50 text-sky-800 border-sky-200/80",
-    dotClass: "bg-sky-600",
+    badgeClass: "bg-amber-500/15 text-amber-300 border-amber-400/25",
+    dotClass: "bg-amber-400",
+    color: "#FBBF24",
   },
   spiritual: {
     label: "Spiritual",
-    badgeClass: "bg-violet-50 text-violet-800 border-violet-200/80",
-    dotClass: "bg-violet-600",
+    badgeClass: "bg-violet-500/15 text-violet-300 border-violet-400/25",
+    dotClass: "bg-violet-400",
+    color: "#A78BFA",
   },
   productivity: {
     label: "Productivity",
-    badgeClass: "bg-zinc-100 text-zinc-700 border-zinc-200",
-    dotClass: "bg-zinc-600",
+    badgeClass: "bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-400/25",
+    dotClass: "bg-fuchsia-400",
+    color: "#E879F9",
   },
 };
 

@@ -87,35 +87,32 @@ export default function SettingsPage() {
       subtitle="Configure your daily rhythm, briefing times, and inspect long-term agent memories"
     >
       <div className="grid gap-6 lg:grid-cols-3">
-        <form
-          onSubmit={handleSave}
-          className="rounded-2xl border border-[#1C1917]/8 bg-white p-6 shadow-[0_1px_2px_rgba(28,25,23,0.04)] lg:col-span-2"
-        >
-          <h3 className="text-sm font-semibold text-[#1C1917]">
+        <form onSubmit={handleSave} className="life-card p-6 lg:col-span-2">
+          <h3 className="text-sm font-semibold text-white">
             Profile &amp; Schedule Preferences
           </h3>
-          <p className="mt-1 text-xs text-[#78716C]">
+          <p className="mt-1 text-xs text-zinc-400">
             LIFE OS uses these anchors to avoid overloading your daily plan and to schedule briefings in your local timezone.
           </p>
 
           {loading ? (
-            <p className="mt-6 text-xs text-[#78716C]">Loading settings...</p>
+            <p className="mt-6 text-xs text-zinc-400">Loading settings...</p>
           ) : (
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-[#44403C]">
+                <label className="mb-1.5 block text-xs font-medium text-zinc-300">
                   Display Name
                 </label>
                 <input
                   type="text"
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
-                  className="w-full rounded-xl border border-[#1C1917]/12 bg-[#FAF9F6] px-3 py-2 text-sm outline-none focus:border-[#1C1917]"
+                  className="life-input w-full px-3 py-2 text-sm"
                 />
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-[#44403C]">
+                <label className="mb-1.5 block text-xs font-medium text-zinc-300">
                   IANA Timezone
                 </label>
                 <input
@@ -124,36 +121,36 @@ export default function SettingsPage() {
                   value={timezone}
                   onChange={(e) => setTimezone(e.target.value)}
                   placeholder="Asia/Dhaka"
-                  className="w-full rounded-xl border border-[#1C1917]/12 bg-[#FAF9F6] px-3 py-2 text-sm outline-none focus:border-[#1C1917]"
+                  className="life-input w-full px-3 py-2 text-sm"
                 />
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-[#44403C]">
+                <label className="mb-1.5 block text-xs font-medium text-zinc-300">
                   Wake Time
                 </label>
                 <input
                   type="time"
                   value={wakeTime}
                   onChange={(e) => setWakeTime(e.target.value)}
-                  className="w-full rounded-xl border border-[#1C1917]/12 bg-[#FAF9F6] px-3 py-2 text-sm outline-none focus:border-[#1C1917]"
+                  className="life-input w-full px-3 py-2 text-sm"
                 />
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-[#44403C]">
+                <label className="mb-1.5 block text-xs font-medium text-zinc-300">
                   Sleep Time
                 </label>
                 <input
                   type="time"
                   value={sleepTime}
                   onChange={(e) => setSleepTime(e.target.value)}
-                  className="w-full rounded-xl border border-[#1C1917]/12 bg-[#FAF9F6] px-3 py-2 text-sm outline-none focus:border-[#1C1917]"
+                  className="life-input w-full px-3 py-2 text-sm"
                 />
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-[#44403C]">
+                <label className="mb-1.5 block text-xs font-medium text-zinc-300">
                   Daily Focus Target (minutes)
                 </label>
                 <input
@@ -162,18 +159,18 @@ export default function SettingsPage() {
                   max={960}
                   value={focusTarget}
                   onChange={(e) => setFocusTarget(Number(e.target.value))}
-                  className="w-full rounded-xl border border-[#1C1917]/12 bg-[#FAF9F6] px-3 py-2 text-sm outline-none focus:border-[#1C1917]"
+                  className="life-input w-full px-3 py-2 text-sm"
                 />
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-[#44403C]">
+                <label className="mb-1.5 block text-xs font-medium text-zinc-300">
                   Weekly Review Day
                 </label>
                 <select
                   value={weeklyDay}
                   onChange={(e) => setWeeklyDay(Number(e.target.value))}
-                  className="w-full rounded-xl border border-[#1C1917]/12 bg-[#FAF9F6] px-3 py-2 text-sm outline-none focus:border-[#1C1917]"
+                  className="life-input w-full px-3 py-2 text-sm"
                 >
                   {DAYS_OF_WEEK.map((day, idx) => (
                     <option key={day} value={idx}>
@@ -184,39 +181,39 @@ export default function SettingsPage() {
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-[#44403C]">
+                <label className="mb-1.5 block text-xs font-medium text-zinc-300">
                   Morning Briefing Time
                 </label>
                 <input
                   type="time"
                   value={morningTime}
                   onChange={(e) => setMorningTime(e.target.value)}
-                  className="w-full rounded-xl border border-[#1C1917]/12 bg-[#FAF9F6] px-3 py-2 text-sm outline-none focus:border-[#1C1917]"
+                  className="life-input w-full px-3 py-2 text-sm"
                 />
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-[#44403C]">
+                <label className="mb-1.5 block text-xs font-medium text-zinc-300">
                   Evening Reflection Time
                 </label>
                 <input
                   type="time"
                   value={eveningTime}
                   onChange={(e) => setEveningTime(e.target.value)}
-                  className="w-full rounded-xl border border-[#1C1917]/12 bg-[#FAF9F6] px-3 py-2 text-sm outline-none focus:border-[#1C1917]"
+                  className="life-input w-full px-3 py-2 text-sm"
                 />
               </div>
             </div>
           )}
 
           {error && (
-            <div className="mt-4 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700">
+            <div className="mt-4 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-200">
               {error}
             </div>
           )}
 
           {savedMsg && (
-            <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs text-emerald-800">
+            <div className="mt-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-200">
               {savedMsg}
             </div>
           )}
@@ -225,7 +222,7 @@ export default function SettingsPage() {
             <button
               type="submit"
               disabled={saving || loading}
-              className="rounded-xl bg-[#1C1917] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#292524] disabled:opacity-50"
+              className="life-btn-primary px-4 py-2.5 text-sm font-medium disabled:opacity-50"
             >
               {saving ? "Saving..." : "Save preferences"}
             </button>

@@ -13,8 +13,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
-      <body className="min-h-screen bg-[#F7F6F3] text-[#1C1917]">
+    <html lang="en" className="dark">
+      <body className="min-h-screen bg-[#07090E] text-[#F5F7FA]">
         <AuthProvider>{children}</AuthProvider>
       </body>
     </html>

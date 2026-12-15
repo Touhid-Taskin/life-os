@@ -14,6 +14,7 @@ import {
   Menu,
   MessageSquare,
   Settings,
+  Sparkles,
   Target,
   Timer,
   X,
@@ -72,7 +73,7 @@ interface AppShellProps {
 
 export function LifeOSMark() {
   return (
-    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#1C1917] text-white shadow-xs">
+    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-[0_0_20px_rgba(99,102,241,0.45)] ring-1 ring-white/20">
       <svg
         viewBox="0 0 24 24"
         fill="none"
@@ -99,11 +100,11 @@ export function AppShell({ title, subtitle, action, children }: AppShellProps) {
 
   if (loading || !user) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F5F4F0] text-sm text-[#78716C]">
+      <div className="flex min-h-screen items-center justify-center bg-[#07090E] text-sm text-zinc-400">
         <div className="flex items-center gap-3">
           <LifeOSMark />
-          <span className="font-medium tracking-tight text-[#44403C]">
-            Loading LIFE OS...
+          <span className="font-medium tracking-tight text-zinc-200">
+            Initializing LIFE OS...
           </span>
         </div>
       </div>
@@ -125,10 +126,10 @@ export function AppShell({ title, subtitle, action, children }: AppShellProps) {
           >
             <LifeOSMark />
             <div>
-              <h1 className="text-[15px] font-semibold leading-tight tracking-tight text-[#1C1917]">
+              <h1 className="text-[15px] font-semibold leading-tight tracking-tight text-white">
                 LIFE OS
               </h1>
-              <p className="text-[10.5px] font-medium text-[#78716C]">
+              <p className="text-[10.5px] font-medium text-zinc-400">
                 Personal AI System
               </p>
             </div>
@@ -136,7 +137,7 @@ export function AppShell({ title, subtitle, action, children }: AppShellProps) {
           <button
             type="button"
             onClick={() => setMobileOpen(false)}
-            className="rounded-lg p-1.5 text-[#78716C] hover:bg-black/5 lg:hidden"
+            className="rounded-lg p-1.5 text-zinc-400 hover:bg-white/10 lg:hidden"
             aria-label="Close navigation"
           >
             <X className="h-5 w-5" />
@@ -147,7 +148,7 @@ export function AppShell({ title, subtitle, action, children }: AppShellProps) {
         <nav className="space-y-5" aria-label="Primary">
           {NAV_GROUPS.map((group) => (
             <div key={group.heading}>
-              <p className="mb-1.5 px-3 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#A8A29E]">
+              <p className="mb-1.5 px-3 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-zinc-500">
                 {group.heading}
               </p>
               <div className="space-y-0.5">
@@ -160,15 +161,15 @@ export function AppShell({ title, subtitle, action, children }: AppShellProps) {
                       onClick={() => setMobileOpen(false)}
                       className={`group flex items-center gap-3 rounded-xl px-3 py-2 text-[13px] font-medium transition ${
                         active
-                          ? "bg-[#1C1917] text-white shadow-xs"
-                          : "text-[#57534E] hover:bg-[#1C1917]/[0.05] hover:text-[#1C1917]"
+                          ? "border border-white/[0.12] bg-white/[0.10] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
+                          : "border border-transparent text-zinc-400 hover:bg-white/[0.05] hover:text-zinc-100"
                       }`}
                     >
                       <Icon
                         className={`h-4 w-4 shrink-0 transition ${
                           active
-                            ? "text-white"
-                            : "text-[#78716C] group-hover:text-[#1C1917]"
+                            ? "text-indigo-400"
+                            : "text-zinc-500 group-hover:text-zinc-200"
                         }`}
                       />
                       <span>{label}</span>
@@ -181,23 +182,26 @@ export function AppShell({ title, subtitle, action, children }: AppShellProps) {
         </nav>
       </div>
 
-      {/* Polished Account Card */}
-      <div className="mt-4 rounded-2xl border border-[#1C1917]/[0.07] bg-white/80 p-3 shadow-[0_1px_2px_rgba(28,25,23,0.03)]">
+      {/* Polished Dark Glass Account Card */}
+      <div className="mt-4 rounded-2xl border border-white/[0.08] bg-white/[0.03] p-3">
         <div className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#EFECE6] text-xs font-semibold text-[#1C1917]">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500/30 to-violet-500/30 text-xs font-semibold text-indigo-200 ring-1 ring-indigo-400/30">
             {initial}
           </span>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-xs font-semibold text-[#1C1917]">
+            <p className="truncate text-xs font-semibold text-zinc-100">
               {email}
             </p>
-            <p className="text-[10.5px] text-[#78716C]">Synced · Supabase</p>
+            <p className="flex items-center gap-1 text-[10.5px] text-emerald-400/90">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+              Supabase synced
+            </p>
           </div>
         </div>
         <button
           type="button"
           onClick={signOut}
-          className="mt-2.5 flex w-full items-center justify-center gap-2 rounded-xl border border-[#1C1917]/[0.08] bg-[#FAF9F6] px-3 py-1.5 text-xs font-medium text-[#44403C] transition hover:bg-[#EFECE6] hover:text-[#1C1917]"
+          className="life-btn-ghost mt-2.5 flex w-full items-center justify-center gap-2 rounded-xl px-3 py-1.5 text-xs font-medium"
         >
           <LogOut className="h-3.5 w-3.5" />
           Sign out
@@ -207,9 +211,9 @@ export function AppShell({ title, subtitle, action, children }: AppShellProps) {
   );
 
   return (
-    <div className="min-h-screen bg-[#F5F4F0] text-[#1C1917] lg:flex">
+    <div className="min-h-screen bg-[#07090E] text-[#F5F7FA] lg:flex">
       {/* Desktop Sidebar */}
-      <aside className="hidden w-[256px] shrink-0 border-r border-[#1C1917]/[0.07] bg-[#FBFBF9] lg:sticky lg:top-0 lg:block lg:h-screen">
+      <aside className="hidden w-[256px] shrink-0 border-r border-white/[0.07] bg-[#0B0E17]/85 backdrop-blur-2xl lg:sticky lg:top-0 lg:block lg:h-screen">
         {sidebarContent}
       </aside>
 
@@ -217,10 +221,10 @@ export function AppShell({ title, subtitle, action, children }: AppShellProps) {
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-black/20 backdrop-blur-[2px]"
+            className="fixed inset-0 bg-black/60 backdrop-blur-xs"
             onClick={() => setMobileOpen(false)}
           />
-          <aside className="relative z-10 h-full w-68 border-r border-[#1C1917]/[0.08] bg-[#FBFBF9] shadow-2xl">
+          <aside className="relative z-10 h-full w-68 border-r border-white/[0.08] bg-[#0B0E17] shadow-2xl">
             {sidebarContent}
           </aside>
         </div>
@@ -228,29 +232,41 @@ export function AppShell({ title, subtitle, action, children }: AppShellProps) {
 
       {/* Main Content */}
       <div className="min-w-0 flex-1">
-        <header className="sticky top-0 z-30 border-b border-[#1C1917]/[0.06] bg-[#F5F4F0]/85 backdrop-blur-xl">
+        <header className="sticky top-0 z-30 border-b border-white/[0.06] bg-[#07090E]/75 backdrop-blur-xl">
           <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-8">
             <div className="flex min-w-0 items-center gap-3">
               <button
                 type="button"
                 onClick={() => setMobileOpen(true)}
-                className="rounded-xl border border-[#1C1917]/10 bg-white p-2 text-[#1C1917] shadow-2xs lg:hidden"
+                className="rounded-xl border border-white/[0.1] bg-white/[0.05] p-2 text-zinc-100 lg:hidden"
                 aria-label="Open navigation"
               >
                 <Menu className="h-4 w-4" />
               </button>
               <div className="min-w-0">
-                <h2 className="truncate text-lg font-semibold tracking-tight text-[#1C1917] sm:text-[22px]">
+                <h2 className="truncate text-lg font-semibold tracking-tight text-white sm:text-[22px]">
                   {title}
                 </h2>
                 {subtitle && (
-                  <p className="truncate text-xs text-[#78716C] sm:text-[13px]">
+                  <p className="truncate text-xs text-zinc-400 sm:text-[13px]">
                     {subtitle}
                   </p>
                 )}
               </div>
             </div>
-            {action && <div className="shrink-0">{action}</div>}
+
+            <div className="flex shrink-0 items-center gap-2.5">
+              {pathname !== "/chat" && (
+                <Link
+                  href="/chat"
+                  className="hidden items-center gap-1.5 rounded-xl border border-indigo-400/25 bg-indigo-500/10 px-3 py-2 text-xs font-medium text-indigo-200 transition hover:bg-indigo-500/20 sm:inline-flex"
+                >
+                  <Sparkles className="h-3.5 w-3.5 text-indigo-400" />
+                  Ask LIFE OS
+                </Link>
+              )}
+              {action}
+            </div>
           </div>
         </header>
 

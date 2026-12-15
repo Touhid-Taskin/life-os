@@ -106,17 +106,23 @@ export default function RoadmapPage() {
     title: string,
     icon: typeof Code2,
     items: Project[],
-    emptyText: string
+    emptyText: string,
+    accentClass: string
   ) {
     const Icon = icon;
     return (
-      <section className="rounded-2xl border border-[#1C1917]/8 bg-white p-5 shadow-[0_1px_2px_rgba(28,25,23,0.04)]">
-        <div className="mb-3 flex items-center gap-2">
-          <Icon className="h-4 w-4 text-[#78716C]" />
-          <h3 className="text-sm font-semibold text-[#1C1917]">{title}</h3>
+      <section className="life-card p-5">
+        <div className="mb-3.5 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Icon className={`h-4 w-4 ${accentClass}`} />
+            <h3 className="text-sm font-semibold text-white">{title}</h3>
+          </div>
+          <span className="rounded-full border border-white/[0.08] bg-white/[0.04] px-2 py-0.5 text-[11px] font-medium text-zinc-300">
+            {items.length}
+          </span>
         </div>
         {items.length === 0 ? (
-          <p className="rounded-xl bg-[#FAF9F6] p-4 text-xs text-[#78716C]">
+          <p className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4 text-xs text-zinc-400">
             {emptyText}
           </p>
         ) : (
@@ -124,23 +130,29 @@ export default function RoadmapPage() {
             {items.map((item) => (
               <div
                 key={item.id}
-                className="rounded-xl border border-[#1C1917]/8 bg-[#FAF9F6] p-3.5"
+                className="life-card-hover rounded-xl border border-white/[0.07] bg-white/[0.025] p-3.5"
               >
                 <div className="flex items-start justify-between gap-2">
-                  <p className="text-xs font-semibold text-[#1C1917]">
+                  <p className="text-xs font-semibold text-white">
                     {item.title}
                   </p>
                   <button
                     type="button"
                     onClick={() => void deleteProject(item.id).then(loadRoadmap)}
-                    className="text-[#A8A29E] hover:text-red-600"
+                    className="text-zinc-500 transition hover:text-rose-400"
                     aria-label="Delete item"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
                 </div>
-                <div className="mt-2 flex items-center justify-between gap-2">
-                  <span className="text-[11px] capitalize text-[#78716C]">
+                <div className="mt-2.5 flex items-center justify-between gap-2">
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-[10px] font-medium capitalize ${
+                      item.status === "completed"
+                        ? "bg-emerald-500/15 text-emerald-300"
+                        : "bg-white/[0.06] text-zinc-300"
+                    }`}
+                  >
                     {item.status}
                   </span>
                   <button
@@ -151,7 +163,7 @@ export default function RoadmapPage() {
                           item.status === "completed" ? "active" : "completed",
                       }).then(loadRoadmap)
                     }
-                    className="rounded-lg border border-[#1C1917]/12 bg-white px-2.5 py-1 text-[11px] font-medium text-[#44403C]"
+                    className="life-btn-ghost px-2.5 py-1 text-[11px]"
                   >
                     {item.status === "completed" ? "Reopen" : "Complete"}
                   </button>
@@ -170,36 +182,37 @@ export default function RoadmapPage() {
       subtitle="AI/ML builds, research paper reading tracks, courses, and next-step recommendations"
     >
       {error && (
-        <div className="mb-5 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700">
+        <div className="mb-5 rounded-2xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs text-rose-200">
           {error}
         </div>
       )}
 
       {/* Next Recommended Learning Activity */}
       {roadmap && (
-        <section className="mb-6 rounded-2xl border border-[#1C1917]/10 bg-white p-6 shadow-[0_1px_2px_rgba(28,25,23,0.04)]">
-          <div className="flex flex-wrap items-start justify-between gap-4">
+        <section className="life-card relative mb-6 overflow-hidden border-indigo-400/25 p-6">
+          <div className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-indigo-500/15 blur-3xl" />
+          <div className="relative flex flex-wrap items-start justify-between gap-4">
             <div>
-              <div className="flex items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FAF9F6] px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-[#57534E]">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-400/30 bg-indigo-500/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-indigo-200">
                   <Compass className="h-3.5 w-3.5" />
                   Recommended Next ({roadmap.next_recommendation.item_type.replace("_", " ")})
                 </span>
-                <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-medium text-emerald-800">
+                <span className="rounded-full border border-emerald-400/25 bg-emerald-500/15 px-2.5 py-1 text-[11px] font-medium text-emerald-300">
                   {roadmap.completed_learning_tasks_7d} learning task(s) done in 7d
                 </span>
               </div>
-              <h3 className="mt-3 text-lg font-semibold text-[#1C1917]">
+              <h3 className="mt-3 text-lg font-semibold text-white">
                 {roadmap.next_recommendation.title}
               </h3>
-              <p className="mt-1 text-xs leading-relaxed text-[#57534E]">
+              <p className="mt-1 max-w-2xl text-xs leading-relaxed text-zinc-300">
                 {roadmap.next_recommendation.reason}
               </p>
             </div>
 
             <Link
               href="/focus"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#1C1917] px-4 py-2 text-xs font-medium text-white transition hover:bg-[#292524]"
+              className="life-btn-ai inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium"
             >
               Start Focus Session <ArrowRight className="h-3.5 w-3.5" />
             </Link>
@@ -209,11 +222,8 @@ export default function RoadmapPage() {
 
       {/* Quick Add Forms */}
       <div className="mb-6 grid gap-4 lg:grid-cols-2">
-        <form
-          onSubmit={handleAddTrack}
-          className="rounded-2xl border border-[#1C1917]/8 bg-white p-5 shadow-[0_1px_2px_rgba(28,25,23,0.04)]"
-        >
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-[#78716C]">
+        <form onSubmit={handleAddTrack} className="life-card p-5">
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
             Add Paper, Project, or Course
           </h3>
           <div className="mt-3 flex flex-wrap gap-2">
@@ -223,12 +233,12 @@ export default function RoadmapPage() {
               value={trackTitle}
               onChange={(e) => setTrackTitle(e.target.value)}
               placeholder="e.g., LoRA Paper Notes or PyTorch Transformer..."
-              className="min-w-[180px] flex-1 rounded-xl border border-[#1C1917]/12 bg-[#FAF9F6] px-3 py-2 text-xs outline-none focus:border-[#1C1917]"
+              className="life-input min-w-[180px] flex-1 px-3 py-2 text-xs"
             />
             <select
               value={trackType}
               onChange={(e) => setTrackType(e.target.value as ProjectType)}
-              className="rounded-xl border border-[#1C1917]/12 bg-[#FAF9F6] px-3 py-2 text-xs outline-none"
+              className="life-input px-3 py-2 text-xs"
             >
               <option value="research_paper">Research Paper</option>
               <option value="engineering">Engineering Build</option>
@@ -236,18 +246,15 @@ export default function RoadmapPage() {
             </select>
             <button
               type="submit"
-              className="inline-flex items-center gap-1 rounded-xl bg-[#1C1917] px-3 py-2 text-xs font-medium text-white hover:bg-[#292524]"
+              className="life-btn-primary inline-flex items-center gap-1 px-3.5 py-2 text-xs font-medium"
             >
               <Plus className="h-3.5 w-3.5" /> Add
             </button>
           </div>
         </form>
 
-        <form
-          onSubmit={handleAddLearningTask}
-          className="rounded-2xl border border-[#1C1917]/8 bg-white p-5 shadow-[0_1px_2px_rgba(28,25,23,0.04)]"
-        >
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-[#78716C]">
+        <form onSubmit={handleAddLearningTask} className="life-card p-5">
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
             Add Learning &amp; Career Task
           </h3>
           <div className="mt-3 flex flex-wrap gap-2">
@@ -257,12 +264,12 @@ export default function RoadmapPage() {
               value={taskTitle}
               onChange={(e) => setTaskTitle(e.target.value)}
               placeholder="e.g., Implement multi-head attention from scratch"
-              className="min-w-[180px] flex-1 rounded-xl border border-[#1C1917]/12 bg-[#FAF9F6] px-3 py-2 text-xs outline-none focus:border-[#1C1917]"
+              className="life-input min-w-[180px] flex-1 px-3 py-2 text-xs"
             />
             <select
               value={taskPriority}
               onChange={(e) => setTaskPriority(Number(e.target.value))}
-              className="rounded-xl border border-[#1C1917]/12 bg-[#FAF9F6] px-2.5 py-2 text-xs outline-none"
+              className="life-input px-2.5 py-2 text-xs"
             >
               {[5, 4, 3, 2, 1].map((p) => (
                 <option key={p} value={p}>
@@ -276,11 +283,11 @@ export default function RoadmapPage() {
               max={480}
               value={taskMins}
               onChange={(e) => setTaskMins(e.target.value)}
-              className="w-16 rounded-xl border border-[#1C1917]/12 bg-[#FAF9F6] px-2 py-2 text-xs outline-none"
+              className="life-input w-16 px-2 py-2 text-xs"
             />
             <button
               type="submit"
-              className="inline-flex items-center gap-1 rounded-xl bg-[#1C1917] px-3 py-2 text-xs font-medium text-white hover:bg-[#292524]"
+              className="life-btn-primary inline-flex items-center gap-1 px-3.5 py-2 text-xs font-medium"
             >
               <Plus className="h-3.5 w-3.5" /> Add
             </button>
@@ -289,7 +296,7 @@ export default function RoadmapPage() {
       </div>
 
       {loading && !roadmap ? (
-        <p className="text-xs text-[#78716C]">Loading learning roadmap...</p>
+        <p className="text-xs text-zinc-400">Loading learning roadmap...</p>
       ) : (
         <div className="space-y-6">
           <div className="grid gap-5 lg:grid-cols-3">
@@ -297,32 +304,35 @@ export default function RoadmapPage() {
               "Research Papers",
               BookMarked,
               roadmap?.research_papers ?? [],
-              "No research papers queued yet."
+              "No research papers queued yet.",
+              "text-violet-300"
             )}
             {renderProjectList(
               "Engineering Projects",
               Code2,
               roadmap?.projects ?? [],
-              "No technical builds added yet."
+              "No technical builds added yet.",
+              "text-indigo-300"
             )}
             {renderProjectList(
               "Courses",
               GraduationCap,
               roadmap?.courses ?? [],
-              "No academic or ML courses added yet."
+              "No academic or ML courses added yet.",
+              "text-sky-300"
             )}
           </div>
 
-          <section className="rounded-2xl border border-[#1C1917]/8 bg-white p-6 shadow-[0_1px_2px_rgba(28,25,23,0.04)]">
-            <h3 className="text-sm font-semibold text-[#1C1917]">
+          <section className="life-card p-6">
+            <h3 className="text-sm font-semibold text-white">
               Pending Learning &amp; Career Tasks
             </h3>
             {!roadmap || roadmap.pending_learning_tasks.length === 0 ? (
-              <p className="mt-3 rounded-xl bg-[#FAF9F6] p-4 text-xs text-[#78716C]">
+              <p className="mt-3 rounded-xl border border-white/[0.06] bg-white/[0.02] p-4 text-xs text-zinc-400">
                 No pending learning tasks.
               </p>
             ) : (
-              <ul className="mt-4 divide-y divide-[#1C1917]/6">
+              <ul className="mt-4 divide-y divide-white/[0.06]">
                 {roadmap.pending_learning_tasks.map((task) => (
                   <li
                     key={task.id}
@@ -336,16 +346,16 @@ export default function RoadmapPage() {
                             loadRoadmap
                           )
                         }
-                        className="text-[#A8A29E] hover:text-emerald-600"
+                        className="text-zinc-500 transition hover:text-emerald-400"
                         title="Complete learning task"
                       >
                         <CheckCircle2 className="h-4.5 w-4.5" />
                       </button>
                       <div>
-                        <p className="text-sm font-medium text-[#1C1917]">
+                        <p className="text-sm font-medium text-white">
                           {task.title}
                         </p>
-                        <p className="text-[11px] text-[#78716C]">
+                        <p className="text-[11px] text-zinc-400">
                           P{task.priority}
                           {task.estimated_mins
                             ? ` · ${task.estimated_mins}m`

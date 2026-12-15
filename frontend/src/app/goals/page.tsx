@@ -41,19 +41,16 @@ export default function GoalsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Create Goal form state
   const [goalTitle, setGoalTitle] = useState("");
   const [goalDomain, setGoalDomain] = useState<LifeDomain>("learning_career");
   const [goalHorizon, setGoalHorizon] = useState<GoalHorizon>("quarterly");
   const [goalPriority, setGoalPriority] = useState(4);
 
-  // Create Project form state
   const [projTitle, setProjTitle] = useState("");
   const [projDomain, setProjDomain] = useState<LifeDomain>("academics");
   const [projType, setProjType] = useState<ProjectType>("course");
   const [projGoalId, setProjGoalId] = useState("");
 
-  // Create Task form state
   const [taskTitle, setTaskTitle] = useState("");
   const [taskDomain, setTaskDomain] = useState<LifeDomain>("academics");
   const [taskProjectId, setTaskProjectId] = useState("");
@@ -148,8 +145,8 @@ export default function GoalsPage() {
           onClick={() => setDomainFilter("all")}
           className={`rounded-full border px-3.5 py-1.5 text-xs font-medium transition ${
             domainFilter === "all"
-              ? "border-[#1C1917] bg-[#1C1917] text-white"
-              : "border-[#1C1917]/10 bg-white text-[#57534E] hover:text-[#1C1917]"
+              ? "border-white/25 bg-white text-[#07090E]"
+              : "border-white/[0.08] bg-white/[0.04] text-zinc-400 hover:text-white"
           }`}
         >
           All Domains
@@ -161,8 +158,8 @@ export default function GoalsPage() {
             onClick={() => setDomainFilter(d)}
             className={`rounded-full border px-3.5 py-1.5 text-xs font-medium transition ${
               domainFilter === d
-                ? "border-[#1C1917] bg-[#1C1917] text-white"
-                : "border-[#1C1917]/10 bg-white text-[#57534E] hover:text-[#1C1917]"
+                ? "border-white/25 bg-white text-[#07090E]"
+                : "border-white/[0.08] bg-white/[0.04] text-zinc-400 hover:text-white"
             }`}
           >
             {LIFE_DOMAIN_META[d].label}
@@ -171,15 +168,15 @@ export default function GoalsPage() {
       </div>
 
       {error && (
-        <div className="mb-6 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700">
+        <div className="mb-6 rounded-2xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs text-rose-300">
           {error}
         </div>
       )}
 
       <div className="space-y-8">
-        {/* Section 1: Goals */}
-        <section className="rounded-2xl border border-[#1C1917]/8 bg-white p-6 shadow-[0_1px_2px_rgba(28,25,23,0.04)]">
-          <h3 className="text-sm font-semibold text-[#1C1917]">Goals</h3>
+        {/* Goals */}
+        <section className="life-card rounded-2xl p-6">
+          <h3 className="text-sm font-semibold text-white">Goals</h3>
           <form
             onSubmit={handleCreateGoal}
             className="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-5"
@@ -190,12 +187,12 @@ export default function GoalsPage() {
               value={goalTitle}
               onChange={(e) => setGoalTitle(e.target.value)}
               placeholder="New goal title..."
-              className="rounded-xl border border-[#1C1917]/12 bg-[#FAF9F6] px-3 py-2 text-sm outline-none focus:border-[#1C1917] lg:col-span-2"
+              className="life-input rounded-xl px-3 py-2 text-sm lg:col-span-2"
             />
             <select
               value={goalDomain}
               onChange={(e) => setGoalDomain(e.target.value as LifeDomain)}
-              className="rounded-xl border border-[#1C1917]/12 bg-[#FAF9F6] px-3 py-2 text-sm outline-none"
+              className="life-input rounded-xl px-3 py-2 text-sm"
             >
               {LIFE_DOMAINS.map((d) => (
                 <option key={d} value={d}>
@@ -206,7 +203,7 @@ export default function GoalsPage() {
             <select
               value={goalHorizon}
               onChange={(e) => setGoalHorizon(e.target.value as GoalHorizon)}
-              className="rounded-xl border border-[#1C1917]/12 bg-[#FAF9F6] px-3 py-2 text-sm outline-none"
+              className="life-input rounded-xl px-3 py-2 text-sm"
             >
               <option value="long_term">Long-term</option>
               <option value="quarterly">Quarterly</option>
@@ -216,7 +213,7 @@ export default function GoalsPage() {
               <select
                 value={goalPriority}
                 onChange={(e) => setGoalPriority(Number(e.target.value))}
-                className="w-20 rounded-xl border border-[#1C1917]/12 bg-[#FAF9F6] px-2.5 py-2 text-sm outline-none"
+                className="life-input w-20 rounded-xl px-2.5 py-2 text-sm"
               >
                 {[5, 4, 3, 2, 1].map((p) => (
                   <option key={p} value={p}>
@@ -226,7 +223,7 @@ export default function GoalsPage() {
               </select>
               <button
                 type="submit"
-                className="inline-flex flex-1 items-center justify-center gap-1 rounded-xl bg-[#1C1917] px-3 py-2 text-xs font-medium text-white hover:bg-[#292524]"
+                className="life-btn-primary inline-flex flex-1 items-center justify-center gap-1 rounded-xl px-3 py-2 text-xs font-semibold"
               >
                 <Plus className="h-3.5 w-3.5" /> Add
               </button>
@@ -235,70 +232,80 @@ export default function GoalsPage() {
 
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
             {loading && goals.length === 0 ? (
-              <p className="text-xs text-[#78716C]">Loading goals...</p>
+              <p className="text-xs text-zinc-400">Loading goals...</p>
             ) : goals.length === 0 ? (
-              <p className="text-xs text-[#78716C]">No goals in this view yet.</p>
+              <p className="text-xs text-zinc-400">No goals in this view yet.</p>
             ) : (
-              goals.map((goal) => (
-                <div
-                  key={goal.id}
-                  className="rounded-xl border border-[#1C1917]/8 bg-[#FAF9F6] p-4"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <DomainBadge domain={goal.life_domain} />
-                        <span className="text-[11px] text-[#78716C]">
-                          {goal.horizon.replace("_", " ")} · P{goal.priority}
-                        </span>
+              goals.map((goal) => {
+                const meta =
+                  LIFE_DOMAIN_META[goal.life_domain] ??
+                  LIFE_DOMAIN_META.productivity;
+                return (
+                  <div
+                    key={goal.id}
+                    className="rounded-xl border border-white/[0.07] bg-white/[0.03] p-4"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <DomainBadge domain={goal.life_domain} />
+                          <span className="text-[11px] text-zinc-400">
+                            {goal.horizon.replace("_", " ")} · P{goal.priority}
+                          </span>
+                        </div>
+                        <p className="mt-2 text-sm font-semibold text-white">
+                          {goal.title}
+                        </p>
                       </div>
-                      <p className="mt-2 text-sm font-semibold text-[#1C1917]">
-                        {goal.title}
-                      </p>
+                      <button
+                        type="button"
+                        onClick={() => void deleteGoal(goal.id).then(loadAll)}
+                        className="rounded-lg p-1 text-zinc-500 hover:text-rose-400"
+                        aria-label="Delete goal"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => void deleteGoal(goal.id).then(loadAll)}
-                      className="rounded-lg p-1 text-[#A8A29E] hover:text-red-600"
-                      aria-label="Delete goal"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
 
-                  <div className="mt-3 flex items-center justify-between gap-3">
-                    <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#E7E5E4]">
-                      <div
-                        className="h-full rounded-full bg-[#1C1917]"
-                        style={{ width: `${goal.progress_pct}%` }}
-                      />
+                    <div className="mt-3 flex items-center justify-between gap-3">
+                      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/[0.08]">
+                        <div
+                          className="h-full rounded-full transition-all duration-300"
+                          style={{
+                            width: `${goal.progress_pct}%`,
+                            backgroundColor: meta.color,
+                          }}
+                        />
+                      </div>
+                      <span className="text-xs font-medium text-zinc-300">
+                        {goal.progress_pct}%
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          void updateGoal(goal.id, {
+                            progress_pct: Math.min(100, goal.progress_pct + 10),
+                            status:
+                              goal.progress_pct + 10 >= 100
+                                ? "completed"
+                                : "active",
+                          }).then(loadAll)
+                        }
+                        className="life-btn-ghost rounded-lg px-2 py-1 text-[11px] font-medium"
+                      >
+                        +10%
+                      </button>
                     </div>
-                    <span className="text-xs font-medium text-[#44403C]">
-                      {goal.progress_pct}%
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        void updateGoal(goal.id, {
-                          progress_pct: Math.min(100, goal.progress_pct + 10),
-                          status:
-                            goal.progress_pct + 10 >= 100 ? "completed" : "active",
-                        }).then(loadAll)
-                      }
-                      className="rounded-lg border border-[#1C1917]/12 bg-white px-2 py-1 text-[11px] font-medium text-[#1C1917] hover:bg-[#F5F5F4]"
-                    >
-                      +10%
-                    </button>
                   </div>
-                </div>
-              ))
+                );
+              })
             )}
           </div>
         </section>
 
-        {/* Section 2: Projects */}
-        <section className="rounded-2xl border border-[#1C1917]/8 bg-white p-6 shadow-[0_1px_2px_rgba(28,25,23,0.04)]">
-          <h3 className="text-sm font-semibold text-[#1C1917]">
+        {/* Projects */}
+        <section className="life-card rounded-2xl p-6">
+          <h3 className="text-sm font-semibold text-white">
             Projects &amp; Courses
           </h3>
           <form
@@ -311,12 +318,12 @@ export default function GoalsPage() {
               value={projTitle}
               onChange={(e) => setProjTitle(e.target.value)}
               placeholder="Course, ML project, or paper track..."
-              className="rounded-xl border border-[#1C1917]/12 bg-[#FAF9F6] px-3 py-2 text-sm outline-none focus:border-[#1C1917] lg:col-span-2"
+              className="life-input rounded-xl px-3 py-2 text-sm lg:col-span-2"
             />
             <select
               value={projDomain}
               onChange={(e) => setProjDomain(e.target.value as LifeDomain)}
-              className="rounded-xl border border-[#1C1917]/12 bg-[#FAF9F6] px-3 py-2 text-sm outline-none"
+              className="life-input rounded-xl px-3 py-2 text-sm"
             >
               {LIFE_DOMAINS.map((d) => (
                 <option key={d} value={d}>
@@ -327,7 +334,7 @@ export default function GoalsPage() {
             <select
               value={projType}
               onChange={(e) => setProjType(e.target.value as ProjectType)}
-              className="rounded-xl border border-[#1C1917]/12 bg-[#FAF9F6] px-3 py-2 text-sm outline-none"
+              className="life-input rounded-xl px-3 py-2 text-sm"
             >
               <option value="course">Course</option>
               <option value="engineering">Engineering</option>
@@ -338,7 +345,7 @@ export default function GoalsPage() {
               <select
                 value={projGoalId}
                 onChange={(e) => setProjGoalId(e.target.value)}
-                className="min-w-0 flex-1 rounded-xl border border-[#1C1917]/12 bg-[#FAF9F6] px-2.5 py-2 text-xs outline-none"
+                className="life-input min-w-0 flex-1 rounded-xl px-2.5 py-2 text-xs"
               >
                 <option value="">No linked goal</option>
                 {goals.map((g) => (
@@ -349,7 +356,7 @@ export default function GoalsPage() {
               </select>
               <button
                 type="submit"
-                className="inline-flex items-center gap-1 rounded-xl bg-[#1C1917] px-3 py-2 text-xs font-medium text-white hover:bg-[#292524]"
+                className="life-btn-primary inline-flex items-center gap-1 rounded-xl px-3 py-2 text-xs font-semibold"
               >
                 <Plus className="h-3.5 w-3.5" /> Add
               </button>
@@ -358,12 +365,12 @@ export default function GoalsPage() {
 
           <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {projects.length === 0 ? (
-              <p className="text-xs text-[#78716C]">No projects in this view yet.</p>
+              <p className="text-xs text-zinc-400">No projects in this view yet.</p>
             ) : (
               projects.map((project) => (
                 <div
                   key={project.id}
-                  className="flex flex-col justify-between rounded-xl border border-[#1C1917]/8 bg-[#FAF9F6] p-4"
+                  className="flex flex-col justify-between rounded-xl border border-white/[0.07] bg-white/[0.03] p-4"
                 >
                   <div>
                     <div className="flex items-start justify-between gap-2">
@@ -371,16 +378,16 @@ export default function GoalsPage() {
                       <button
                         type="button"
                         onClick={() => void deleteProject(project.id).then(loadAll)}
-                        className="text-[#A8A29E] hover:text-red-600"
+                        className="text-zinc-500 hover:text-rose-400"
                         aria-label="Delete project"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
                     </div>
-                    <p className="mt-2 text-sm font-semibold text-[#1C1917]">
+                    <p className="mt-2 text-sm font-semibold text-white">
                       {project.title}
                     </p>
-                    <p className="mt-0.5 text-[11px] capitalize text-[#78716C]">
+                    <p className="mt-0.5 text-[11px] capitalize text-zinc-400">
                       {project.project_type.replace("_", " ")} · {project.status}
                     </p>
                   </div>
@@ -393,7 +400,7 @@ export default function GoalsPage() {
                             project.status === "completed" ? "active" : "completed",
                         }).then(loadAll)
                       }
-                      className="rounded-lg border border-[#1C1917]/12 bg-white px-2.5 py-1 text-[11px] font-medium text-[#44403C]"
+                      className="life-btn-ghost rounded-lg px-2.5 py-1 text-[11px] font-medium"
                     >
                       {project.status === "completed" ? "Reopen" : "Mark completed"}
                     </button>
@@ -404,9 +411,9 @@ export default function GoalsPage() {
           </div>
         </section>
 
-        {/* Section 3: Tasks */}
-        <section className="rounded-2xl border border-[#1C1917]/8 bg-white p-6 shadow-[0_1px_2px_rgba(28,25,23,0.04)]">
-          <h3 className="text-sm font-semibold text-[#1C1917]">Tasks</h3>
+        {/* Tasks */}
+        <section className="life-card rounded-2xl p-6">
+          <h3 className="text-sm font-semibold text-white">Tasks</h3>
           <form
             onSubmit={handleCreateTask}
             className="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-5"
@@ -417,12 +424,12 @@ export default function GoalsPage() {
               value={taskTitle}
               onChange={(e) => setTaskTitle(e.target.value)}
               placeholder="Concrete next action..."
-              className="rounded-xl border border-[#1C1917]/12 bg-[#FAF9F6] px-3 py-2 text-sm outline-none focus:border-[#1C1917] lg:col-span-2"
+              className="life-input rounded-xl px-3 py-2 text-sm lg:col-span-2"
             />
             <select
               value={taskDomain}
               onChange={(e) => setTaskDomain(e.target.value as LifeDomain)}
-              className="rounded-xl border border-[#1C1917]/12 bg-[#FAF9F6] px-3 py-2 text-sm outline-none"
+              className="life-input rounded-xl px-3 py-2 text-sm"
             >
               {LIFE_DOMAINS.map((d) => (
                 <option key={d} value={d}>
@@ -433,7 +440,7 @@ export default function GoalsPage() {
             <select
               value={taskProjectId}
               onChange={(e) => setTaskProjectId(e.target.value)}
-              className="rounded-xl border border-[#1C1917]/12 bg-[#FAF9F6] px-3 py-2 text-xs outline-none"
+              className="life-input rounded-xl px-3 py-2 text-xs"
             >
               <option value="">No project</option>
               {projects.map((p) => (
@@ -449,20 +456,20 @@ export default function GoalsPage() {
                 max={480}
                 value={taskMins}
                 onChange={(e) => setTaskMins(e.target.value)}
-                className="w-20 rounded-xl border border-[#1C1917]/12 bg-[#FAF9F6] px-2.5 py-2 text-sm outline-none"
+                className="life-input w-20 rounded-xl px-2.5 py-2 text-sm"
               />
               <button
                 type="submit"
-                className="inline-flex flex-1 items-center justify-center gap-1 rounded-xl bg-[#1C1917] px-3 py-2 text-xs font-medium text-white hover:bg-[#292524]"
+                className="life-btn-primary inline-flex flex-1 items-center justify-center gap-1 rounded-xl px-3 py-2 text-xs font-semibold"
               >
                 <Plus className="h-3.5 w-3.5" /> Add
               </button>
             </div>
           </form>
 
-          <ul className="mt-5 divide-y divide-[#1C1917]/6">
+          <ul className="mt-5 divide-y divide-white/[0.06]">
             {tasks.length === 0 ? (
-              <li className="py-3 text-xs text-[#78716C]">No tasks in this view yet.</li>
+              <li className="py-3 text-xs text-zinc-400">No tasks in this view yet.</li>
             ) : (
               tasks.map((task) => {
                 const isDone = task.status === "done";
@@ -481,8 +488,8 @@ export default function GoalsPage() {
                         }
                         className={
                           isDone
-                            ? "text-emerald-600"
-                            : "text-[#A8A29E] hover:text-emerald-600"
+                            ? "text-emerald-400"
+                            : "text-zinc-500 hover:text-emerald-400"
                         }
                         aria-label="Toggle task complete"
                       >
@@ -491,7 +498,7 @@ export default function GoalsPage() {
                       <div className="min-w-0">
                         <p
                           className={`truncate text-sm font-medium ${
-                            isDone ? "text-[#A8A29E] line-through" : "text-[#1C1917]"
+                            isDone ? "text-zinc-500 line-through" : "text-zinc-100"
                           }`}
                         >
                           {task.title}
@@ -499,12 +506,12 @@ export default function GoalsPage() {
                         <div className="mt-1 flex flex-wrap items-center gap-2">
                           <DomainBadge domain={task.life_domain} />
                           {task.estimated_mins && (
-                            <span className="text-[11px] text-[#78716C]">
+                            <span className="text-[11px] text-zinc-400">
                               {task.estimated_mins}m
                             </span>
                           )}
                           {task.postpone_count > 0 && (
-                            <span className="text-[11px] text-amber-700">
+                            <span className="text-[11px] text-amber-300">
                               Postponed {task.postpone_count}×
                             </span>
                           )}
@@ -522,7 +529,7 @@ export default function GoalsPage() {
                               loadAll
                             );
                           }}
-                          className="rounded-lg border border-[#1C1917]/10 px-2.5 py-1 text-[11px] font-medium text-[#57534E] hover:bg-[#F7F6F3]"
+                          className="life-btn-ghost rounded-lg px-2.5 py-1 text-[11px] font-medium"
                         >
                           Postpone +1d
                         </button>
@@ -530,7 +537,7 @@ export default function GoalsPage() {
                       <button
                         type="button"
                         onClick={() => void deleteTask(task.id).then(loadAll)}
-                        className="rounded-lg p-1 text-[#A8A29E] hover:text-red-600"
+                        className="rounded-lg p-1 text-zinc-500 hover:text-rose-400"
                         aria-label="Delete task"
                       >
                         <Trash2 className="h-3.5 w-3.5" />

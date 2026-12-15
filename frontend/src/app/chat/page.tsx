@@ -234,7 +234,7 @@ export default function ChatPage() {
         <button
           type="button"
           onClick={() => void handleNewThread()}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-[#1C1917] px-3.5 py-2 text-xs font-medium text-white transition hover:bg-[#292524]"
+          className="life-btn-primary inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold"
         >
           <MessageSquarePlus className="h-3.5 w-3.5" />
           New Chat
@@ -243,22 +243,22 @@ export default function ChatPage() {
     >
       <div className="grid gap-6 lg:grid-cols-[240px_1fr]">
         {/* Threads Sidebar */}
-        <aside className="rounded-2xl border border-[#1C1917]/8 bg-white p-4 shadow-[0_1px_2px_rgba(28,25,23,0.04)] lg:h-[calc(100vh-12rem)] lg:overflow-y-auto">
+        <aside className="life-card rounded-2xl p-4 lg:h-[calc(100vh-12rem)] lg:overflow-y-auto">
           <div className="mb-3 flex items-center justify-between px-1">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-[#78716C]">
+            <h3 className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
               Conversations
             </h3>
             {openPendingCount > 0 && (
-              <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800">
+              <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-[10px] font-semibold text-amber-300">
                 {openPendingCount} pending
               </span>
             )}
           </div>
 
           {loadingThreads ? (
-            <p className="px-2 text-xs text-[#78716C]">Loading threads...</p>
+            <p className="px-2 text-xs text-zinc-400">Loading threads...</p>
           ) : threads.length === 0 ? (
-            <p className="px-2 text-xs text-[#78716C]">
+            <p className="px-2 text-xs text-zinc-400">
               No conversations yet. Send a message to start.
             </p>
           ) : (
@@ -272,8 +272,8 @@ export default function ChatPage() {
                     onClick={() => setActiveThreadId(thread.id)}
                     className={`w-full truncate rounded-xl px-3 py-2 text-left text-xs font-medium transition ${
                       active
-                        ? "bg-[#1C1917] text-white"
-                        : "text-[#57534E] hover:bg-[#FAF9F6] hover:text-[#1C1917]"
+                        ? "border border-white/15 bg-white/[0.10] text-white"
+                        : "text-zinc-400 hover:bg-white/[0.05] hover:text-zinc-100"
                     }`}
                   >
                     {thread.title}
@@ -285,11 +285,11 @@ export default function ChatPage() {
         </aside>
 
         {/* Main Chat Panel */}
-        <div className="flex flex-col rounded-2xl border border-[#1C1917]/8 bg-white shadow-[0_1px_2px_rgba(28,25,23,0.04)] lg:h-[calc(100vh-12rem)]">
+        <div className="life-card flex flex-col rounded-2xl lg:h-[calc(100vh-12rem)]">
           {/* Pending Approvals Banner */}
           {pendingActions.length > 0 && (
-            <div className="space-y-2.5 border-b border-[#1C1917]/8 bg-[#FAF9F6] p-4">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#78716C]">
+            <div className="space-y-2.5 border-b border-white/[0.07] bg-white/[0.02] p-4">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
                 Approval Requests
               </p>
               {pendingActions.slice(0, 4).map((action) => (
@@ -307,14 +307,14 @@ export default function ChatPage() {
           <div className="flex-1 space-y-4 overflow-y-auto p-5">
             {messages.length === 0 && !optimisticUserMsg ? (
               <div className="mx-auto max-w-xl py-8 text-center">
-                <div className="mx-auto mb-3 inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-[#FAF9F6] text-[#1C1917]">
+                <div className="mx-auto mb-3 inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-indigo-500/15 text-indigo-300 ring-1 ring-indigo-400/25">
                   <Sparkles className="h-5 w-5" />
                 </div>
-                <h3 className="text-base font-semibold text-[#1C1917]">
+                <h3 className="text-base font-semibold text-white">
                   How can LIFE OS help right now?
                 </h3>
-                <p className="mt-1 text-xs text-[#78716C]">
-                  I read your real goals, pending tasks, and profile capacity—and
+                <p className="mt-1 text-xs text-zinc-400">
+                  I inspect your real goals, pending tasks, and profile capacity—and
                   always ask before approving schedules or modifying major records.
                 </p>
 
@@ -324,7 +324,7 @@ export default function ChatPage() {
                       key={prompt}
                       type="button"
                       onClick={() => void handleSendPrompt(prompt)}
-                      className="rounded-xl border border-[#1C1917]/10 bg-[#FAF9F6] px-3.5 py-2.5 text-left text-xs font-medium text-[#44403C] transition hover:border-[#1C1917]/30 hover:bg-white"
+                      className="rounded-xl border border-white/[0.08] bg-white/[0.03] px-3.5 py-2.5 text-left text-xs font-medium text-zinc-200 transition hover:border-indigo-400/35 hover:bg-indigo-500/10"
                     >
                       {prompt}
                     </button>
@@ -343,17 +343,17 @@ export default function ChatPage() {
                       <div
                         className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${
                           isUser
-                            ? "bg-[#1C1917] text-white"
-                            : "border border-[#1C1917]/8 bg-[#FAF9F6] text-[#1C1917]"
+                            ? "bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-[0_6px_24px_-8px_rgba(99,102,241,0.5)]"
+                            : "border border-white/[0.08] bg-white/[0.04] text-zinc-100"
                         }`}
                       >
                         <p className="whitespace-pre-wrap">{msg.content}</p>
                         {!isUser && msg.tool_calls.length > 0 && (
-                          <div className="mt-2.5 flex flex-wrap gap-1.5 border-t border-[#1C1917]/8 pt-2">
+                          <div className="mt-2.5 flex flex-wrap gap-1.5 border-t border-white/[0.08] pt-2">
                             {msg.tool_calls.map((tc, idx) => (
                               <span
                                 key={`${tc.tool_name}-${idx}`}
-                                className="inline-flex items-center gap-1 rounded-full border border-[#1C1917]/10 bg-white px-2 py-0.5 text-[10px] font-medium text-[#57534E]"
+                                className="inline-flex items-center gap-1 rounded-full border border-indigo-400/20 bg-indigo-500/10 px-2 py-0.5 text-[10px] font-medium text-indigo-200"
                               >
                                 <Wrench className="h-2.5 w-2.5" />
                                 {tc.tool_name}
@@ -368,7 +368,7 @@ export default function ChatPage() {
 
                 {optimisticUserMsg && (
                   <div className="flex justify-end">
-                    <div className="max-w-[85%] rounded-2xl bg-[#1C1917] px-4 py-3 text-sm text-white">
+                    <div className="max-w-[85%] rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 px-4 py-3 text-sm text-white">
                       {optimisticUserMsg}
                     </div>
                   </div>
@@ -376,9 +376,9 @@ export default function ChatPage() {
 
                 {streaming && (
                   <div className="flex justify-start">
-                    <div className="max-w-[85%] rounded-2xl border border-[#1C1917]/8 bg-[#FAF9F6] px-4 py-3 text-xs text-[#57534E]">
-                      <div className="flex items-center gap-2 font-medium text-[#1C1917]">
-                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    <div className="max-w-[85%] rounded-2xl border border-white/[0.08] bg-white/[0.04] px-4 py-3 text-xs text-zinc-300">
+                      <div className="flex items-center gap-2 font-medium text-white">
+                        <Loader2 className="h-3.5 w-3.5 animate-spin text-indigo-400" />
                         Thinking &amp; running tools...
                       </div>
                       {liveTools.length > 0 && (
@@ -389,13 +389,15 @@ export default function ChatPage() {
                               className="flex items-center gap-1.5 text-[11px]"
                             >
                               {t.status === "running" ? (
-                                <Loader2 className="h-3 w-3 animate-spin text-amber-600" />
+                                <Loader2 className="h-3 w-3 animate-spin text-amber-400" />
                               ) : (
-                                <CheckCircle2 className="h-3 w-3 text-emerald-600" />
+                                <CheckCircle2 className="h-3 w-3 text-emerald-400" />
                               )}
                               <span>
                                 {t.status === "running" ? "Running" : "Done"}{" "}
-                                <code className="font-mono">{t.tool_name}</code>
+                                <code className="font-mono text-indigo-300">
+                                  {t.tool_name}
+                                </code>
                               </span>
                             </li>
                           ))}
@@ -410,7 +412,7 @@ export default function ChatPage() {
           </div>
 
           {error && (
-            <div className="mx-4 mb-2 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2 text-xs text-amber-900">
+            <div className="mx-4 mb-2 rounded-xl border border-amber-400/30 bg-amber-500/10 px-3.5 py-2 text-xs text-amber-200">
               {error}
             </div>
           )}
@@ -418,7 +420,7 @@ export default function ChatPage() {
           {/* Composer */}
           <form
             onSubmit={handleFormSubmit}
-            className="border-t border-[#1C1917]/8 p-4"
+            className="border-t border-white/[0.07] p-4"
           >
             <div className="flex flex-col gap-2.5 sm:flex-row sm:items-end">
               <textarea
@@ -427,7 +429,7 @@ export default function ChatPage() {
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={handleKeyDown}
                 placeholder="Ask LIFE OS to plan your day, adjust priorities, or inspect goals... (Enter to send)"
-                className="flex-1 resize-none rounded-xl border border-[#1C1917]/12 bg-[#FAF9F6] px-3.5 py-2.5 text-sm text-[#1C1917] outline-none transition focus:border-[#1C1917]"
+                className="life-input flex-1 resize-none rounded-xl px-3.5 py-2.5 text-sm"
               />
 
               <div className="flex items-center justify-between gap-2 sm:flex-col sm:items-end">
@@ -436,8 +438,8 @@ export default function ChatPage() {
                   onClick={() => setUseProModel((prev) => !prev)}
                   className={`rounded-lg border px-2.5 py-1 text-[11px] font-medium transition ${
                     useProModel
-                      ? "border-[#1C1917] bg-[#1C1917] text-white"
-                      : "border-[#1C1917]/12 bg-[#FAF9F6] text-[#57534E]"
+                      ? "border-indigo-400/40 bg-indigo-500/20 text-indigo-200"
+                      : "border-white/[0.1] bg-white/[0.04] text-zinc-400 hover:text-zinc-200"
                   }`}
                   title="Switch between Gemini Flash (fast) and Gemini Pro (deep reasoning)"
                 >
@@ -447,7 +449,7 @@ export default function ChatPage() {
                 <button
                   type="submit"
                   disabled={streaming || !input.trim()}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#1C1917] px-4 py-2 text-xs font-medium text-white transition hover:bg-[#292524] disabled:opacity-50"
+                  className="life-btn-ai inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold disabled:opacity-50"
                 >
                   <Send className="h-3.5 w-3.5" />
                   {streaming ? "Sending..." : "Send"}
