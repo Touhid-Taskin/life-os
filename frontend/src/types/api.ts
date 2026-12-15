@@ -487,3 +487,106 @@ export interface MemoryUpdate {
   confidence?: number;
   status?: MemoryStatus;
 }
+
+export type BriefingType = "morning" | "evening" | "weekly";
+
+export interface ObservedFact {
+  category: string;
+  statement: string;
+  metric_value: unknown;
+}
+
+export interface BehavioralHypothesis {
+  statement: string;
+  confidence: number;
+  supporting_facts: string[];
+}
+
+export interface BehavioralExperiment {
+  title: string;
+  action: string;
+  metric_to_track: string;
+  duration_days: number;
+}
+
+export interface HabitTrendItem {
+  habit_id: string;
+  name: string;
+  life_domain: string;
+  current_7d: number;
+  previous_7d: number;
+  delta: number;
+  trend: "improving" | "steady" | "declining";
+  is_morning_routine: boolean;
+}
+
+export interface PostponedTaskItem {
+  task_id: string;
+  title: string;
+  life_domain: string;
+  postpone_count: number;
+  status: string;
+}
+
+export interface WeeklyAnalytics {
+  window_days: number;
+  tasks_completed_7d: number;
+  tasks_pending: number;
+  total_postponements: number;
+  repeatedly_postponed_tasks: PostponedTaskItem[];
+  focus_mins_7d: number;
+  focus_mins_prev_7d: number;
+  focus_delta_pct: number | null;
+  avg_focus_session_mins: number;
+  focus_interruptions_7d: number;
+  habit_trends: HabitTrendItem[];
+  morning_routine_consistency_pct: number | null;
+  reflections_logged_7d: number;
+  avg_mood_7d: number | null;
+  observed_facts: ObservedFact[];
+  hypotheses: BehavioralHypothesis[];
+  recommended_experiments: BehavioralExperiment[];
+}
+
+export interface ActivityHistory {
+  days: number;
+  tasks_completed: number;
+  tasks_postponed: number;
+  focus_sessions_count: number;
+  focus_total_mins: number;
+  habit_checkins_count: number;
+  reflections_count: number;
+  daily_plans_count: number;
+  recent_events: Array<Record<string, unknown>>;
+}
+
+export interface LearningRecommendation {
+  item_type: "task" | "research_paper" | "engineering_project" | "course" | "suggestion";
+  title: string;
+  reason: string;
+  project_id: string | null;
+  task_id: string | null;
+}
+
+export interface LearningRoadmap {
+  projects: Project[];
+  research_papers: Project[];
+  courses: Project[];
+  pending_learning_tasks: Task[];
+  completed_learning_tasks_7d: number;
+  next_recommendation: LearningRecommendation;
+}
+
+export interface Briefing {
+  id: string;
+  user_id: string;
+  briefing_type: BriefingType;
+  briefing_date: string;
+  agent_run_id: string | null;
+  title: string;
+  content_markdown: string;
+  structured_data: Record<string, unknown>;
+  read_at: string | null;
+  created_at: string;
+  updated_at: string;
+}

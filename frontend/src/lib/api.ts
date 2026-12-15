@@ -1,7 +1,10 @@
 import { getSupabaseBrowserClient } from "@/lib/supabase";
 import type {
+  ActivityHistory,
   AgentChatResponse,
   AgentMemory,
+  Briefing,
+  BriefingType,
   ChatMessage,
   ChatThread,
   DailyPlan,
@@ -18,6 +21,7 @@ import type {
   HabitLog,
   HabitLogCreate,
   HabitWithStats,
+  LearningRoadmap,
   LifeDomain,
   MemoryCategory,
   MemoryCreate,
@@ -36,6 +40,7 @@ import type {
   TaskCreate,
   TaskStatus,
   TaskUpdate,
+  WeeklyAnalytics,
 } from "@/types/api";
 
 const API_BASE_URL = (
@@ -459,3 +464,28 @@ export const updateMemory = (
 
 export const deleteMemory = (memoryId: string): Promise<void> =>
   apiFetch<void>(`/api/v1/memories/${memoryId}`, { method: "DELETE" });
+
+// Behavioural Analytics, Learning Roadmap & Briefings
+export const getWeeklyAnalytics = (days = 7): Promise<WeeklyAnalytics> =>
+  apiFetch<WeeklyAnalytics>(`/api/v1/analytics/weekly?days=${days}`);
+
+export const getActivityHistory = (days = 14): Promise<ActivityHistory> =>
+  apiFetch<ActivityHistory>(`/api/v1/analytics/activity?days=${days}`);
+
+export const getLearningRoadmap = (): Promise<LearningRoadmap> =>
+  apiFetch<LearningRoadmap>("/api/v1/analytics/learning-roadmap");
+
+export const listBriefings = (briefingType?: BriefingType): Promise<Briefing[]> => {
+  const qs = briefingType ? `?briefing_type=${encodeURIComponent(briefingType)}` : "";
+  return apiFetch<Briefing[]>(`/api/v1/briefings${qs}`);
+};
+
+export const triggerBriefing = (briefingType: BriefingType): Promise<Briefing> =>
+  apiFetch<Briefing>(`/api/v1/briefings/trigger/${briefingType}`, {
+    method: "POST",
+  });
+
+export const markBriefingRead = (briefingId: string): Promise<Briefing> =>
+  apiFetch<Briefing>(`/api/v1/briefings/${briefingId}/read`, {
+    method: "POST",
+  });

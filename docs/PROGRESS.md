@@ -1,8 +1,8 @@
 # LIFE OS — Build Progress
 
-Current Stage: **Phase 4 — Learning Roadmap, Behavioural Analytics Engine & Automated Workflows**
+Current Stage: **Phase 5 — Testing, Security Hardening & Deployment**
 
-## Completed (Phases 1, 2 & 3 Complete — Core MVP Done!)
+## Completed (Phases 1–4 Complete — All 10 Pages Live!)
 
 - [x] **Phase 1, Step 1 — Project Structure, Docs & PostgreSQL Schema**
   - Created `e:\Antigravity\life-os\` project layout, `.gitignore`, and `README.md`
@@ -70,10 +70,12 @@ Current Stage: **Phase 4 — Learning Roadmap, Behavioural Analytics Engine & Au
   - Implemented timezone-aware idempotent APScheduler runner (`app/scheduler/runner.py`, `workflows.py`) wired into FastAPI `lifespan`
   - Verified with `pytest -v` (**33 passed**)
 
+- [x] **Phase 4, Step 2 — Frontend Learning Roadmap & Weekly Analytics + Briefings Inbox**
+  - Extended `src/types/api.ts` and `src/lib/api.ts` for analytics, learning roadmap, and briefings
+  - Built live **Learning Roadmap** (`/roadmap`) with next-activity recommendation, quick add forms, Papers / Engineering / Courses columns, and task queue
+  - Built live **Weekly Analytics & Briefings** (`/analytics`) separating Observed Facts, Tentative Hypotheses, and 7-Day Experiments, plus postponed tasks, habit trends, and on-demand Briefing triggers
+  - Verified `npm run typecheck` (0 errors), `npm run build` (14/14 routes), and backend `pytest -v` (33 passed)
+
 ## Up Next
 
-- [ ] **Phase 4, Step 2 — Frontend Learning Roadmap (`/roadmap`) & Weekly Analytics + Briefings Inbox (`/analytics`)**
-
-## Later Phases
-
-- [ ] **Phase 5:** Full Test Suite, Security Hardening & Deployment
+- [ ] **Phase 5 — Full Test Suite, Security Hardening (Rate Limiting & Retry/Timeout Guards), Deployment Configs & GitHub Push**
