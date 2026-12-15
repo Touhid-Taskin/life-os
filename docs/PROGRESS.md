@@ -34,10 +34,18 @@ Current Stage: **Phase 2 — Gemini AI Agent, Function Calling & Daily Planner**
   - Implemented `AuthProvider`, `/login` (Sign In & Sign Up), typed API client (`src/lib/api.ts`), and responsive Apple-minimal `AppShell` covering all 10 routes
   - Built live **Dashboard v1** (`/`), **Goals & Projects** (`/goals`), and **Settings & Memory Management** (`/settings`), plus clean route shells for Phases 2–4
   - Verified `npm run typecheck` (0 errors) and `npm run build` (14/14 routes built)
+  - Verified live Phase 1 end-to-end against Supabase (`ES256` JWT + RLS CRUD + Next.js HTTP 200 routes)
+
+- [x] **Phase 2, Step 1 — Gemini Agent Orchestrator, Tool Registry, HITL Gate & Daily Planner API**
+  - Installed `google-genai` (`3.9.0`) and validated 11 Gemini `FunctionDeclaration` schemas
+  - Implemented `/api/v1/plans` (`today`, `{plan_date}`, `approve`) with draft/approved/revised status tracking
+  - Built `LifeOSAgentOrchestrator` (`app/agent/orchestrator.py`) with multi-turn tool loop, `agent_runs` audit logging, and SSE streaming
+  - Built `ToolExecutor` (`app/agent/tools.py`) and Tier 3 HITL approval queue (`app/agent/approval.py`) + `/api/v1/chat` & `/api/v1/actions` routes
+  - Verified with `pytest -v` (**23 passed**)
 
 ## Up Next
 
-- [ ] **Phase 2 — Gemini Agent Orchestrator, Tool Registry, Approval Gate, AI Chat (SSE) & Daily Planner**
+- [ ] **Phase 2, Step 2 — Frontend AI Chat (SSE Streaming + Approval Cards) & Interactive Daily Planner**
 
 ## Later Phases
 

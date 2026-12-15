@@ -31,6 +31,31 @@ _TABLE_DEFAULTS: dict[str, dict[str, Any]] = {
         "postpone_count": 0,
         "metadata": {},
     },
+    "daily_plans": {
+        "status": "draft",
+        "blocks": [],
+    },
+    "agent_runs": {
+        "tools_called": [],
+        "token_usage": {},
+        "status": "completed",
+    },
+    "agent_memories": {
+        "status": "proposed",
+        "confidence": 0.70,
+        "metadata": {},
+    },
+    "chat_threads": {
+        "title": "New Conversation",
+        "archived": False,
+    },
+    "chat_messages": {
+        "tool_calls": [],
+    },
+    "pending_actions": {
+        "arguments": {},
+        "status": "pending",
+    },
 }
 
 
@@ -143,7 +168,13 @@ class InMemorySupabaseClient:
             "goals": [],
             "projects": [],
             "tasks": [],
+            "daily_plans": [],
             "focus_sessions": [],
+            "agent_runs": [],
+            "agent_memories": [],
+            "chat_threads": [],
+            "chat_messages": [],
+            "pending_actions": [],
             "agent_briefings": [],
         }
         self._clock_ref = [0]

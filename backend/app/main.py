@@ -3,7 +3,17 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.routes import dashboard, goals, health, profile, projects, tasks
+from app.api.routes import (
+    actions,
+    chat,
+    dashboard,
+    goals,
+    health,
+    plans,
+    profile,
+    projects,
+    tasks,
+)
 from app.core.config import get_settings
 
 
@@ -13,7 +23,7 @@ def create_app() -> FastAPI:
 
     application = FastAPI(
         title="LIFE OS API",
-        version="0.1.0",
+        version="0.2.0",
         description="Personal AI life-management backend powered by FastAPI, Supabase, and Gemini.",
     )
 
@@ -31,6 +41,9 @@ def create_app() -> FastAPI:
     application.include_router(projects.router, prefix="/api/v1")
     application.include_router(tasks.router, prefix="/api/v1")
     application.include_router(dashboard.router, prefix="/api/v1")
+    application.include_router(plans.router, prefix="/api/v1")
+    application.include_router(chat.router, prefix="/api/v1")
+    application.include_router(actions.router, prefix="/api/v1")
 
     return application
 

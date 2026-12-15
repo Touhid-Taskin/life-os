@@ -59,6 +59,24 @@ class TaskStatus(str, Enum):
     CANCELLED = "cancelled"
 
 
+class PlanStatus(str, Enum):
+    """Approval lifecycle status of a daily plan."""
+
+    DRAFT = "draft"
+    APPROVED = "approved"
+    REVISED = "revised"
+
+
+class ActionStatus(str, Enum):
+    """Lifecycle status of a Tier 3 HITL pending action."""
+
+    PENDING = "pending"
+    APPROVED = "approved"
+    REJECTED = "rejected"
+    EXECUTED = "executed"
+    FAILED = "failed"
+
+
 class HealthResponse(BaseModel):
     """Non-sensitive service readiness response."""
 
