@@ -42,4 +42,20 @@ life-os/
 1. Apply `supabase/migrations/0001_initial_schema.sql` to your Supabase project.
 2. Copy `backend/.env.example` to `backend/.env` and fill in your Supabase and Gemini keys.
 3. Copy `frontend/.env.local.example` to `frontend/.env.local` and fill in your public Supabase URL, anon key, and backend API URL.
-4. Run the backend and frontend servers (detailed instructions will be added as each module is built).
+
+### Backend (FastAPI)
+
+```powershell
+cd backend
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements-dev.txt
+uvicorn app.main:app --reload --port 8000
+```
+
+Run backend tests:
+
+```powershell
+cd backend
+.\.venv\Scripts\python.exe -m pytest -v
+```

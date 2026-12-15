@@ -11,12 +11,15 @@ Current Stage: **Phase 1 — Foundation, Auth, Database & Dashboard Shell**
   - Added `.env.example` and `.env.local.example` templates
   - Verified SQL migration structure and initialized local Git repository (`main`)
 
+- [x] **Phase 1, Step 2 — FastAPI Backend Skeleton, Supabase JWT Auth & Profile API**
+  - Created Python 3.13 virtual environment (`backend/.venv`) and dependency manifests
+  - Implemented `Settings` config, HS256 + JWKS JWT verification (`app/core/auth.py`), and user-scoped vs. service-role Supabase clients (`app/db/supabase.py`)
+  - Built `/health` and `/api/v1/me` (`GET`, `PATCH`) with Pydantic + `ZoneInfo` validation
+  - Added offline `pytest` unit & API tests for health, JWT auth, and profile endpoints
+
 ## Up Next
 
-- [ ] **Phase 1, Step 2 — Supabase Project & FastAPI Backend Skeleton**
-  - Connect Supabase project and run `0001_initial_schema.sql`
-  - Scaffold FastAPI (`app/main.py`, config, Supabase JWT verification, `/health`, `/me`)
-  - Test JWT verification and RLS isolation
+- [ ] **Phase 1, Step 2b — Apply SQL Migration to Live Supabase Project** *(pending user Supabase URL & keys in `backend/.env`)*
 - [ ] **Phase 1, Step 3 — Core CRUD Endpoints (Goals, Projects, Tasks)**
 - [ ] **Phase 1, Step 4 — Next.js Frontend, Supabase Auth & Dashboard v1**
 
